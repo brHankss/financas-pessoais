@@ -374,9 +374,15 @@
                   </div>
                   <span id="card-detail-total" class="text-sm font-extrabold tabular-nums">R$ 0,00</span>
                 </div>
-                <div class="bill-toolbar">
-                  <button type="button" class="bill-btn bill-primary" id="read-statement">Importar fatura (PDF/CSV)</button>
-                  <button type="button" class="bill-btn" id="bill-new-person">Cadastrar pessoa</button>
+                <div id="card-pdf-dropzone" class="pdf-dropzone mb-3" role="button" tabindex="0" aria-label="Enviar fatura em PDF para dividir gastos por pessoa">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold">Enviar fatura em PDF (ou CSV) e dividir por pessoa</p>
+                    <p class="text-[11px] text-zinc-500">Clique ou arraste o arquivo da fatura aqui para separar os gastos de cada pessoa antes de salvar.</p>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" class="bill-btn bill-primary" id="read-statement">Enviar fatura PDF</button>
+                    <button type="button" class="bill-btn" id="bill-new-person">+ Pessoa</button>
+                  </div>
                   <input hidden type="file" accept=".pdf,.csv,application/pdf,text/csv" id="statement-file">
                 </div>
                 <p id="pdf-status" role="status" class="text-sm mb-2"></p>
@@ -624,7 +630,37 @@
           <section id="view-imports" class="hidden space-y-5">
             <div>
               <h2 class="text-xl font-bold">Importação e origem dos saldos</h2>
-              <p class="text-sm mt-1 text-zinc-500">Organize contas, cartões e investimentos do Meu Pluggy, vincule cadastros manuais para evitar duplicação e escolha o que entra no Dinheiro disponível.</p>
+              <p class="text-sm mt-1 text-zinc-500">Envie faturas em PDF para dividir gastos por pessoa, organize itens do Meu Pluggy e escolha o que entra no Dinheiro disponível.</p>
+            </div>
+
+            <!-- Envio direto de fatura em PDF para divisão por pessoa -->
+            <div class="card rounded-2xl p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-bold">Enviar fatura em PDF e dividir por pessoa</h3>
+                  <p class="text-xs text-zinc-500">Selecione o cartão e o mês da fatura, envie o arquivo PDF (ou CSV) e marque o que pertence a cada pessoa ou divida compras compartilhadas.</p>
+                </div>
+                <button type="button" class="bill-btn" data-view="cards">Ver cartões e rateio</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="text-xs font-semibold text-zinc-500 flex flex-col gap-1">
+                  <span>Cartão da fatura</span>
+                  <select id="imp-pdf-card" class="bill-field"></select>
+                </label>
+                <label class="text-xs font-semibold text-zinc-500 flex flex-col gap-1">
+                  <span>Mês da fatura</span>
+                  <input id="imp-pdf-month" type="month" class="bill-field" />
+                </label>
+              </div>
+              <div id="imp-pdf-dropzone" class="pdf-dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar fatura em PDF">
+                <div class="min-w-0">
+                  <p class="text-xs font-bold">Arraste o PDF da fatura aqui ou clique para escolher o arquivo</p>
+                  <p class="text-[11px] text-zinc-500">Suporta PDF selecionável (inclusive com senha) e CSV. Compras já importadas são preservadas intactas.</p>
+                </div>
+                <button type="button" class="bill-btn bill-primary" id="imp-pdf-btn">Escolher PDF</button>
+                <input hidden type="file" accept=".pdf,.csv,application/pdf,text/csv" id="imp-pdf-file" />
+              </div>
+              <p id="imp-pdf-status" role="status" class="text-xs font-medium text-zinc-500"></p>
             </div>
 
             <div class="card rounded-2xl p-5 space-y-4">
@@ -852,17 +888,36 @@
   </nav>
 
   <dialog id="statement-dialog" aria-labelledby="review-title">
-    <h2 id="review-title">Importação incremental de fatura</h2>
+    <h2 id="review-title">Dividir fatura em PDF por pessoa</h2>
     <p id="review-context"></p>
     <div id="review-summary" class="review-banner"></div>
+    <div id="review-totals" class="review-totals-strip" hidden></div>
+    <div id="review-bulk-bar" class="review-bulk-bar" hidden>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-zinc-500">Atribuir todas para:</span>
+        <select id="review-bulk-person" class="bill-field" style="min-height:34px;padding:4px 8px;font-size:12px;"></select>
+        <button type="button" id="review-bulk-apply" class="bill-mini-btn">Aplicar</button>
+      </div>
+      <button type="button" id="review-toggle-add-person" class="bill-mini-btn">+ Nova pessoa</button>
+    </div>
+    <div id="review-inline-person" class="review-inline-person" hidden>
+      <input id="review-new-person-name" type="text" placeholder="Nome (ex.: Marcelly, Sogra)" class="bill-field flex-1" />
+      <select id="review-new-person-role" class="bill-field">
+        <option value="Família">Família</option>
+        <option value="Dependente">Dependente</option>
+        <option value="Negócio">Negócio</option>
+      </select>
+      <button type="button" id="review-save-new-person" class="bill-btn bill-primary" style="min-height:36px;padding:4px 12px;font-size:12px;">Adicionar</button>
+      <button type="button" id="review-cancel-new-person" class="bill-mini-btn">Cancelar</button>
+    </div>
     <div id="review-rows"></div>
     <details id="review-ignored-wrap" class="review-ignored-box" hidden>
       <summary id="review-ignored-title">Compras já existentes (ignoradas)</summary>
       <div id="review-ignored-list" class="mt-2 space-y-1"></div>
     </details>
-    <p role="alert" id="review-error"></p>
+    <p role="alert" id="review-error" class="text-rose-500 font-semibold"></p>
     <div class="review-actions">
-      <button type="button" class="bill-btn bill-primary" id="review-save">Confirmar importação</button>
+      <button type="button" class="bill-btn bill-primary" id="review-save">Confirmar e salvar rateio</button>
       <button type="button" class="bill-btn" id="review-cancel">Fechar</button>
     </div>
   </dialog>
@@ -2057,7 +2112,17 @@
       }
 
       function populateSelects() {
-        document.getElementById('cp-card').innerHTML = allCards().map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+        const cardsHtml = allCards().map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+        document.getElementById('cp-card').innerHTML = cardsHtml;
+        const impPdfCard = document.getElementById('imp-pdf-card');
+        if (impPdfCard) {
+          const prev = impPdfCard.value;
+          impPdfCard.innerHTML = cardsHtml || '<option value="">Cadastre um cartão primeiro</option>';
+          if (prev && allCards().some((c) => c.id === prev)) impPdfCard.value = prev;
+          else if (selectedCardId && allCards().some((c) => c.id === selectedCardId)) impPdfCard.value = selectedCardId;
+        }
+        const impPdfMonth = document.getElementById('imp-pdf-month');
+        if (impPdfMonth && !impPdfMonth.value) impPdfMonth.value = getMonth();
         document.getElementById('cp-cat').innerHTML = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         document.getElementById('btx-cat').innerHTML = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         document.getElementById('btx-acc').innerHTML = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
@@ -2500,74 +2565,206 @@
       const pdfInput = document.getElementById('statement-file');
       const readButton = document.getElementById('read-statement');
       const pdfStatus = document.getElementById('pdf-status');
-      let draft;
-      readButton.onclick = () => {
-        if (!allCards().length || !state.people.length) {
-          setView('settings');
-          showToast('Cadastre o cartão e o titular para importar a fatura.');
+      const cardDropzone = document.getElementById('card-pdf-dropzone');
+      const impPdfFile = document.getElementById('imp-pdf-file');
+      const impPdfBtn = document.getElementById('imp-pdf-btn');
+      const impDropzone = document.getElementById('imp-pdf-dropzone');
+      const impPdfStatus = document.getElementById('imp-pdf-status');
+      let draft = null;
+
+      function scaleSplitsToTotal(splits, totalCents) {
+        const merged = new Map();
+        for (const sp of splits) {
+          const c = Math.round(Number(sp.cents) || 0);
+          if (sp.personId && c > 0) merged.set(sp.personId, (merged.get(sp.personId) || 0) + c);
+        }
+        const list = [...merged.entries()].map(([personId, cents]) => ({ personId, cents }));
+        const rawSum = list.reduce((s, x) => s + x.cents, 0);
+        if (!list.length || !rawSum) return [];
+        if (rawSum === totalCents) return list;
+        let alloc = 0;
+        return list.map((sp, idx) => {
+          const val = idx === list.length - 1 ? totalCents - alloc : Math.round((totalCents * sp.cents) / rawSum);
+          alloc += val;
+          return { personId: sp.personId, cents: val };
+        });
+      }
+
+      function computeDraftItemSplits(item) {
+        if (item.mode === 'split') {
+          return (item.splits || [])
+            .filter((sp) => sp.personId && Math.round(Number(sp.cents) || 0) > 0)
+            .map((sp) => ({ personId: sp.personId, cents: Math.round(Number(sp.cents)) }));
+        }
+        return item.personId ? [{ personId: item.personId, cents: item.cents }] : [];
+      }
+
+      function renderReviewTotals() {
+        const strip = document.getElementById('review-totals');
+        if (!draft || !draft.newItems.length) {
+          strip.hidden = true;
+          strip.innerHTML = '';
           return;
         }
-        pdfInput.value = '';
-        pdfInput.click();
-      };
-      document.getElementById('review-cancel').onclick = () => review.close();
+        strip.hidden = false;
+        const byPerson = new Map();
+        let selectedTotal = 0;
+        let selectedCount = 0;
+        for (const item of draft.newItems) {
+          if (!item.included) continue;
+          selectedCount++;
+          selectedTotal += item.cents;
+          for (const sp of computeDraftItemSplits(item)) {
+            byPerson.set(sp.personId, (byPerson.get(sp.personId) || 0) + sp.cents);
+          }
+        }
+        const pills = [
+          `<div class="review-total-pill"><span>Selecionado (${selectedCount})</span><b>${fmtCents(selectedTotal)}</b></div>`,
+          ...state.people
+            .filter((p) => (byPerson.get(p.id) || 0) > 0)
+            .map((p) => `<div class="review-total-pill"><span>${esc(p.name)}</span><b>${fmtCents(byPerson.get(p.id) || 0)}</b></div>`),
+        ];
+        strip.innerHTML = pills.join('');
+      }
 
-      pdfInput.onchange = async () => {
-        const file = pdfInput.files[0];
+      function renderReviewBulkControls() {
+        const bulkBar = document.getElementById('review-bulk-bar');
+        const bulkSel = document.getElementById('review-bulk-person');
+        if (!draft || !draft.newItems.length) {
+          bulkBar.hidden = true;
+          return;
+        }
+        bulkBar.hidden = false;
+        const prev = bulkSel.value;
+        bulkSel.innerHTML = personOptions(prev && state.people.some((p) => p.id === prev) ? prev : getOwnerId());
+      }
+
+      function renderReviewRows() {
+        const container = document.getElementById('review-rows');
+        const saveBtn = document.getElementById('review-save');
+        if (!draft || !draft.newItems.length) {
+          container.innerHTML =
+            '<p class="py-3 text-sm text-zinc-500">Todas as compras desta fatura já foram importadas anteriormente. Seus rateios, responsáveis e categorias permanecerão intactos.</p>';
+          saveBtn.hidden = true;
+          renderReviewTotals();
+          renderReviewBulkControls();
+          return;
+        }
+
+        saveBtn.hidden = false;
+        container.innerHTML = draft.newItems.map((item, i) => {
+          const splitSum = (item.splits || []).reduce((s, sp) => s + (Math.round(Number(sp.cents) || 0)), 0);
+          const diff = item.cents - splitSum;
+          const splitOk = diff === 0 && (item.splits || []).some((sp) => sp.personId && Math.round(Number(sp.cents) || 0) > 0);
+          return `
+            <div class="review-row ${item.included ? '' : 'is-unchecked'}" data-index="${i}">
+              <div class="review-row-head">
+                <label>
+                  <input type="checkbox" data-include ${item.included ? 'checked' : ''}>
+                  <span>
+                    ${esc(item.description)}
+                    <small>${fmtDate(item.date)} · ${item.count === 1 ? 'À vista' : 'Parcela ' + item.index + '/' + item.count}${item.occurrenceIndex > 1 ? ' · Ocorrência #' + item.occurrenceIndex : ''}</small>
+                  </span>
+                </label>
+                <div class="text-right shrink-0">
+                  <strong class="text-sm tabular-nums">${fmtCents(item.cents)}</strong>
+                  <select class="bill-field block mt-1" style="min-height:30px;padding:2px 6px;font-size:11px;" data-category>
+                    ${CATEGORIES.map((cat) => `<option value="${esc(cat)}" ${cat === (item.category || 'Compras') ? 'selected' : ''}>${esc(cat)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              <div class="person-chips">
+                ${state.people.map((p) => `
+                  <button type="button" class="person-chip ${item.mode === 'single' && item.personId === p.id ? 'active' : ''}" data-chip-person="${esc(p.id)}">${esc(p.name)}</button>
+                `).join('')}
+                <button type="button" class="person-chip chip-split ${item.mode === 'split' ? 'active' : ''}" data-chip-split>Dividir entre pessoas</button>
+              </div>
+
+              ${item.mode === 'split' ? `
+                <div class="review-split-editor">
+                  ${(item.splits || []).map((sp, sIdx) => `
+                    <div class="review-split-line" data-split-index="${sIdx}">
+                      <select class="bill-field" data-split-person>
+                        ${personOptions(sp.personId)}
+                      </select>
+                      <input type="number" step="0.01" min="0" class="bill-field" data-split-val value="${(sp.cents / 100).toFixed(2)}" aria-label="Valor da pessoa em reais" />
+                      ${item.splits.length > 2 ? '<button type="button" class="bill-mini-btn" data-split-remove title="Remover">&times;</button>' : ''}
+                    </div>
+                  `).join('')}
+                  <div class="review-split-foot">
+                    <div class="flex flex-wrap gap-1.5">
+                      <button type="button" class="bill-mini-btn" data-split-equal>Dividir igual</button>
+                      <button type="button" class="bill-mini-btn" data-split-add>+ Pessoa</button>
+                    </div>
+                    <span class="font-semibold tabular-nums ${splitOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}">
+                      ${splitOk ? 'Soma confere (' + fmtCents(item.cents) + ') ✓' : (diff > 0 ? 'Faltam ' + fmtCents(diff) : 'Excedeu ' + fmtCents(-diff))}
+                    </span>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        renderReviewTotals();
+        renderReviewBulkControls();
+      }
+
+      function initEqualSplits(cents, peopleList) {
+        const chosen = peopleList.length >= 2 ? peopleList.slice(0, 2) : [peopleList[0], peopleList[0]].filter(Boolean);
+        const parts = splitCents(cents, chosen.length || 1);
+        return chosen.map((p, idx) => ({ personId: p.id, cents: parts[idx] }));
+      }
+
+      async function processStatementFile(file, cardId, month, statusEl) {
         if (!file) return;
-        const cardId = selectedCardId;
-        const month = getMonth();
+        if (!allCards().length || !state.people.length) {
+          setView('settings');
+          showToast('Cadastre o titular e um cartão para importar a fatura.');
+          return;
+        }
+        const resolvedCardId = cardId && allCards().some((c) => c.id === cardId) ? cardId : allCards()[0].id;
+        const resolvedMonth = /^\d{4}-(0[1-9]|1[0-2])$/.test(month || '') ? month : getMonth();
+        const targetStatus = statusEl || pdfStatus;
         readButton.disabled = true;
-        pdfStatus.textContent = file.name.toLowerCase().endsWith('.csv') ? 'Lendo fatura CSV…' : 'Lendo as páginas do PDF…';
+        if (impPdfBtn) impPdfBtn.disabled = true;
+        targetStatus.textContent = file.name.toLowerCase().endsWith('.csv') ? 'Lendo fatura CSV…' : 'Lendo as páginas do PDF…';
         try {
-          const { rows, skipped } = await StatementReader.read(file, month);
+          const { rows, skipped } = await StatementReader.read(file, resolvedMonth);
           if (!rows.length) {
-            pdfStatus.textContent = 'Nenhuma compra reconhecida. Use um PDF selecionável ou CSV com data, descrição e valor.';
+            targetStatus.textContent = 'Nenhuma compra reconhecida. Use um PDF selecionável (não escaneado como imagem) ou CSV com data, descrição e valor.';
             return;
           }
-          const existing = getMonthInstallments(month, true).filter((r) => r.cardId === cardId);
-          const reconciled = StatementReader.reconcileIncremental(existing, cardId, month, rows);
+          const existing = getMonthInstallments(resolvedMonth, true).filter((r) => r.cardId === resolvedCardId);
+          const reconciled = StatementReader.reconcileIncremental(existing, resolvedCardId, resolvedMonth, rows);
+          const owner = getOwnerId();
           draft = {
-            cardId,
-            month,
+            cardId: resolvedCardId,
+            month: resolvedMonth,
             fileName: file.name,
             skippedLines: skipped,
-            newItems: reconciled.newItems,
+            fromView: currentView,
+            statusEl: targetStatus,
+            newItems: reconciled.newItems.map((r) => ({
+              ...r,
+              included: true,
+              category: r.category || 'Compras',
+              mode: 'single',
+              personId: owner,
+              splits: [{ personId: owner, cents: r.cents }],
+            })),
             duplicateItems: reconciled.duplicateItems,
           };
 
-          const owner = getOwnerId();
-          document.getElementById('review-context').textContent = `${getCard(cardId).name} · ${monthLabel(month)} · ${file.name}`;
+          document.getElementById('review-context').textContent = `${getCard(resolvedCardId).name} · ${monthLabel(resolvedMonth)} · ${file.name}`;
           document.getElementById('review-summary').textContent =
-            `${draft.newItems.length} nova(s) compra(s) para adicionar · ${draft.duplicateItems.length} compra(s) já existente(s) ignorada(s)` +
+            `${draft.newItems.length} nova(s) compra(s) para dividir · ${draft.duplicateItems.length} compra(s) já existente(s) ignorada(s)` +
             (skipped ? ` · ${skipped} linha(s) não reconhecida(s)` : '');
           document.getElementById('review-error').textContent = '';
+          document.getElementById('review-inline-person').hidden = true;
 
-          const saveBtn = document.getElementById('review-save');
-          if (!draft.newItems.length) {
-            document.getElementById('review-rows').innerHTML =
-              '<p class="py-3 text-sm text-zinc-500">Todas as compras desta fatura já foram importadas anteriormente. Seus rateios, responsáveis e categorias permanecerão intactos.</p>';
-            saveBtn.hidden = true;
-          } else {
-            saveBtn.hidden = false;
-            document.getElementById('review-rows').innerHTML = draft.newItems.map((r, i) => `
-              <div class="review-row" data-index="${i}">
-                <label><input type="checkbox" data-include checked> ${esc(r.description)} · ${fmtCents(r.cents)}</label>
-                <small>${fmtDate(r.date)} · ${r.count === 1 ? 'À vista' : 'Parcela ' + r.index + '/' + r.count}${r.occurrenceIndex > 1 ? ' · Ocorrência #' + r.occurrenceIndex : ''}</small>
-                <div class="review-row-meta">
-                  <label>Categoria
-                    <select class="bill-field" data-category>
-                      ${CATEGORIES.map((cat) => `<option value="${esc(cat)}" ${cat === (r.category || 'Compras') ? 'selected' : ''}>${esc(cat)}</option>`).join('')}
-                    </select>
-                  </label>
-                  <label>Responsável
-                    <select class="bill-field" data-person>
-                      ${personOptions(owner)}
-                    </select>
-                  </label>
-                </div>
-              </div>`).join('');
-          }
+          renderReviewRows();
 
           const ignWrap = document.getElementById('review-ignored-wrap');
           const ignTitle = document.getElementById('review-ignored-title');
@@ -2586,40 +2783,273 @@
             ignList.innerHTML = '';
           }
 
-          pdfStatus.textContent = draft.newItems.length
+          targetStatus.textContent = draft.newItems.length
             ? ''
             : `0 novas compras adicionadas · ${draft.duplicateItems.length} compras já existentes ignoradas`;
           review.showModal();
         } catch (error) {
-          pdfStatus.textContent = 'Não foi possível ler a fatura. Confira o arquivo PDF/CSV (e senha, se houver) e tente novamente.';
+          targetStatus.textContent = 'Não foi possível ler a fatura. Confira o arquivo PDF/CSV (e senha, se houver) e tente novamente.';
         } finally {
           readButton.disabled = false;
+          if (impPdfBtn) impPdfBtn.disabled = false;
         }
+      }
+
+      function bindPdfDropzone(dropzoneEl, triggerBtn, fileInput, getTargetParams) {
+        if (!dropzoneEl || !fileInput) return;
+        const openPicker = () => {
+          if (!allCards().length || !state.people.length) {
+            setView('settings');
+            showToast('Cadastre o titular e um cartão para enviar a fatura em PDF.');
+            return;
+          }
+          fileInput.value = '';
+          fileInput.click();
+        };
+        if (triggerBtn) {
+          triggerBtn.onclick = (e) => {
+            e.stopPropagation();
+            openPicker();
+          };
+        }
+        dropzoneEl.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openPicker();
+        });
+        dropzoneEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPicker();
+          }
+        });
+        ['dragenter', 'dragover'].forEach((evName) => {
+          dropzoneEl.addEventListener(evName, (e) => {
+            e.preventDefault();
+            dropzoneEl.classList.add('is-dragover');
+          });
+        });
+        ['dragleave', 'drop'].forEach((evName) => {
+          dropzoneEl.addEventListener(evName, (e) => {
+            e.preventDefault();
+            dropzoneEl.classList.remove('is-dragover');
+          });
+        });
+        dropzoneEl.addEventListener('drop', (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (!file) return;
+          const { cardId, month, statusEl } = getTargetParams();
+          processStatementFile(file, cardId, month, statusEl);
+        });
+        fileInput.onchange = () => {
+          const file = fileInput.files?.[0];
+          if (!file) return;
+          const { cardId, month, statusEl } = getTargetParams();
+          processStatementFile(file, cardId, month, statusEl);
+        };
+      }
+
+      bindPdfDropzone(cardDropzone, readButton, pdfInput, () => ({
+        cardId: selectedCardId,
+        month: getMonth(),
+        statusEl: pdfStatus,
+      }));
+      bindPdfDropzone(impDropzone, impPdfBtn, impPdfFile, () => ({
+        cardId: document.getElementById('imp-pdf-card')?.value || selectedCardId,
+        month: document.getElementById('imp-pdf-month')?.value || getMonth(),
+        statusEl: impPdfStatus,
+      }));
+
+      document.getElementById('review-cancel').onclick = () => review.close();
+
+      // Bulk assign & inline new person inside the review modal
+      document.getElementById('review-bulk-apply').onclick = () => {
+        if (!draft) return;
+        const pid = document.getElementById('review-bulk-person').value;
+        if (!pid) return;
+        for (const item of draft.newItems) {
+          item.mode = 'single';
+          item.personId = pid;
+          item.splits = [{ personId: pid, cents: item.cents }];
+        }
+        renderReviewRows();
       };
+
+      document.getElementById('review-toggle-add-person').onclick = () => {
+        const box = document.getElementById('review-inline-person');
+        box.hidden = !box.hidden;
+        if (!box.hidden) document.getElementById('review-new-person-name').focus();
+      };
+      document.getElementById('review-cancel-new-person').onclick = () => {
+        document.getElementById('review-inline-person').hidden = true;
+      };
+      document.getElementById('review-save-new-person').onclick = () => {
+        const nameInput = document.getElementById('review-new-person-name');
+        const roleSel = document.getElementById('review-new-person-role');
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const isOwner = !state.people.some((p) => p.isOwner);
+        state.people.push({
+          id: isOwner ? 'p_italo' : crypto.randomUUID(),
+          name,
+          role: isOwner ? 'Titular' : roleSel.value,
+          isOwner,
+        });
+        nameInput.value = '';
+        document.getElementById('review-inline-person').hidden = true;
+        saveState();
+        populateSelects();
+        renderReviewRows();
+        showToast(`${name} adicionado(a) para o rateio.`);
+      };
+
+      // Interactive delegation inside #review-rows (chips, split editor, checkboxes, categories)
+      document.getElementById('review-rows').addEventListener('click', (e) => {
+        if (!draft) return;
+        const rowEl = e.target.closest('.review-row');
+        if (!rowEl) return;
+        const item = draft.newItems[Number(rowEl.dataset.index)];
+        if (!item) return;
+
+        const personChip = e.target.closest('[data-chip-person]');
+        if (personChip) {
+          const pid = personChip.dataset.chipPerson;
+          item.mode = 'single';
+          item.personId = pid;
+          item.splits = [{ personId: pid, cents: item.cents }];
+          renderReviewRows();
+          return;
+        }
+
+        const splitChip = e.target.closest('[data-chip-split]');
+        if (splitChip) {
+          if (state.people.length < 2) {
+            document.getElementById('review-inline-person').hidden = false;
+            document.getElementById('review-new-person-name').focus();
+            document.getElementById('review-error').textContent = 'Adicione pelo menos mais 1 pessoa acima para dividir compras.';
+            return;
+          }
+          document.getElementById('review-error').textContent = '';
+          item.mode = 'split';
+          if (!item.splits || item.splits.length < 2) {
+            item.splits = initEqualSplits(item.cents, state.people);
+          }
+          renderReviewRows();
+          return;
+        }
+
+        if (e.target.closest('[data-split-equal]')) {
+          const parts = splitCents(item.cents, item.splits.length);
+          item.splits = item.splits.map((sp, idx) => ({ ...sp, cents: parts[idx] }));
+          renderReviewRows();
+          return;
+        }
+
+        if (e.target.closest('[data-split-add]')) {
+          const used = new Set(item.splits.map((s) => s.personId));
+          const nextPerson = state.people.find((p) => !used.has(p.id)) || state.people[0];
+          item.splits.push({ personId: nextPerson.id, cents: 0 });
+          const parts = splitCents(item.cents, item.splits.length);
+          item.splits = item.splits.map((sp, idx) => ({ ...sp, cents: parts[idx] }));
+          renderReviewRows();
+          return;
+        }
+
+        const rmBtn = e.target.closest('[data-split-remove]');
+        if (rmBtn) {
+          const lineEl = rmBtn.closest('[data-split-index]');
+          const sIdx = Number(lineEl.dataset.splitIndex);
+          if (item.splits.length > 2) {
+            item.splits.splice(sIdx, 1);
+            renderReviewRows();
+          }
+        }
+      });
+
+      document.getElementById('review-rows').addEventListener('change', (e) => {
+        if (!draft) return;
+        const rowEl = e.target.closest('.review-row');
+        if (!rowEl) return;
+        const item = draft.newItems[Number(rowEl.dataset.index)];
+        if (!item) return;
+
+        if (e.target.matches('[data-include]')) {
+          item.included = e.target.checked;
+          rowEl.classList.toggle('is-unchecked', !item.included);
+          renderReviewTotals();
+          return;
+        }
+        if (e.target.matches('[data-category]')) {
+          item.category = e.target.value;
+          return;
+        }
+        if (e.target.matches('[data-split-person]')) {
+          const sIdx = Number(e.target.closest('[data-split-index]').dataset.splitIndex);
+          if (item.splits[sIdx]) {
+            item.splits[sIdx].personId = e.target.value;
+            renderReviewTotals();
+          }
+        }
+      });
+
+      document.getElementById('review-rows').addEventListener('input', (e) => {
+        if (!draft) return;
+        if (!e.target.matches('[data-split-val]')) return;
+        const rowEl = e.target.closest('.review-row');
+        const item = draft.newItems[Number(rowEl.dataset.index)];
+        const sIdx = Number(e.target.closest('[data-split-index]').dataset.splitIndex);
+        if (!item || !item.splits[sIdx]) return;
+        item.splits[sIdx].cents = Math.max(0, Math.round((Number(e.target.value) || 0) * 100));
+        const splitSum = item.splits.reduce((s, sp) => s + sp.cents, 0);
+        const diff = item.cents - splitSum;
+        const splitOk = diff === 0 && item.splits.some((sp) => sp.personId && sp.cents > 0);
+        const footStatus = rowEl.querySelector('.review-split-foot span');
+        if (footStatus) {
+          footStatus.className = `font-semibold tabular-nums ${splitOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`;
+          footStatus.textContent = splitOk
+            ? `Soma confere (${fmtCents(item.cents)}) ✓`
+            : diff > 0
+              ? `Faltam ${fmtCents(diff)}`
+              : `Excedeu ${fmtCents(-diff)}`;
+        }
+        renderReviewTotals();
+      });
 
       document.getElementById('review-save').onclick = async () => {
         if (!draft) return;
         const error = document.getElementById('review-error');
-        const selectedEls = [...review.querySelectorAll('.review-row')].filter((el) => el.querySelector('[data-include]').checked);
-        if (!selectedEls.length) {
+        error.textContent = '';
+        const selectedItems = draft.newItems.filter((item) => item.included);
+        if (!selectedItems.length) {
           error.textContent = 'Selecione pelo menos uma nova compra para adicionar.';
           return;
         }
 
         const itemsToAdd = [];
-        for (const el of selectedEls) {
-          const row = draft.newItems[Number(el.dataset.index)];
-          const personId = el.querySelector('[data-person]').value;
-          const category = el.querySelector('[data-category]').value || 'Compras';
-          if (!personId || !state.people.some((p) => p.id === personId)) {
-            error.textContent = 'Selecione o responsável para ' + row.description + '.';
-            return;
+        for (const item of selectedItems) {
+          if (item.mode === 'split') {
+            const validSplits = (item.splits || [])
+              .filter((sp) => sp.personId && state.people.some((p) => p.id === sp.personId) && sp.cents > 0)
+              .map((sp) => ({ personId: sp.personId, cents: Math.round(sp.cents) }));
+            const sum = validSplits.reduce((s, sp) => s + sp.cents, 0);
+            if (!validSplits.length || sum !== item.cents) {
+              error.textContent = `O rateio de "${item.description}" precisa somar exatamente ${fmtCents(item.cents)}.`;
+              return;
+            }
+            itemsToAdd.push({
+              ...item,
+              splits: validSplits,
+              personId: validSplits[0].personId,
+            });
+          } else {
+            if (!item.personId || !state.people.some((p) => p.id === item.personId)) {
+              error.textContent = `Selecione o responsável para "${item.description}".`;
+              return;
+            }
+            itemsToAdd.push({
+              ...item,
+              splits: [{ personId: item.personId, cents: item.cents }],
+            });
           }
-          itemsToAdd.push({
-            ...row,
-            category,
-            personId,
-          });
         }
 
         const ignoredBefore = draft.duplicateItems.length;
@@ -2650,6 +3080,7 @@
                   count: r.count,
                   category: r.category,
                   personId: r.personId,
+                  splits: r.splits,
                 })),
                 defaultPersonId: getOwnerId(),
               }),
@@ -2663,7 +3094,7 @@
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
             }
           } else {
-            // Local/offline mode: add only new purchases, preserving existing purchases intact.
+            // Local/offline mode: add only new purchases with scaled splits, preserving existing purchases intact.
             const newPurchases = itemsToAdd.map((row) => {
               const totalCents = row.cents * row.count;
               return {
@@ -2675,7 +3106,7 @@
                 category: row.category,
                 totalCents,
                 installments: row.count,
-                splits: [{ personId: row.personId, cents: totalCents }],
+                splits: scaleSplitsToTotal(row.splits, totalCents),
                 statementAmounts: { [draft.month]: row.cents },
                 source: 'statement',
                 externalId: null,
@@ -2689,11 +3120,15 @@
 
           selectedCardId = draft.cardId;
           const targetMonth = draft.month;
+          const originView = draft.fromView;
+          const originStatusEl = draft.statusEl;
           review.close();
           draft = null;
           goToMonth(targetMonth);
+          if (originView === 'imports') setView('cards');
           const summaryMsg = `${addedCount} novas compras adicionadas · ${ignoredCount} compras já existentes ignoradas`;
           pdfStatus.textContent = summaryMsg;
+          if (originStatusEl && originStatusEl !== pdfStatus) originStatusEl.textContent = summaryMsg;
           showToast(summaryMsg);
         } catch (err) {
           error.textContent = err instanceof Error ? err.message : 'Erro ao confirmar importação.';

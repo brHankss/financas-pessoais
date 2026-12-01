@@ -297,8 +297,44 @@ export function planIncrementalStatementImport(
     });
 
     const ownerId = row.personId || defaultOwnerId;
-    const totalCents = Math.round(row.cents) * Math.max(1, row.count);
+    const installments = Math.max(1, row.count);
+    const totalCents = Math.round(row.cents) * installments;
     const category = row.category || inferCategory(row.description);
+
+    // Support explicit multi-person splits (given in monthly installment cents or total cents)
+    // and scale proportionally onto totalCents without losing rounding cents.
+    const validRawSplits = Array.isArray(row.splits)
+      ? row.splits
+          .filter((sp) => sp && typeof sp.personId === 'string' && sp.personId.trim() && Math.round(Number(sp.cents) || 0) > 0)
+          .map((sp) => ({ personId: sp.personId.trim(), cents: Math.round(Number(sp.cents)) }))
+      : [];
+
+    let finalSplits: Array<{ personId: string; cents: number }>;
+    if (validRawSplits.length > 0) {
+      // Merge duplicate personIds if present
+      const mergedMap = new Map<string, number>();
+      for (const sp of validRawSplits) {
+        mergedMap.set(sp.personId, (mergedMap.get(sp.personId) || 0) + sp.cents);
+      }
+      const merged = [...mergedMap.entries()].map(([personId, cents]) => ({ personId, cents }));
+      const rawSum = merged.reduce((s, sp) => s + sp.cents, 0);
+      if (rawSum === totalCents) {
+        finalSplits = merged;
+      } else {
+        let allocated = 0;
+        finalSplits = merged.map((sp, idx) => {
+          const scaled =
+            idx === merged.length - 1
+              ? totalCents - allocated
+              : Math.round((totalCents * sp.cents) / Math.max(1, rawSum));
+          allocated += scaled;
+          return { personId: sp.personId, cents: scaled };
+        });
+      }
+    } else {
+      finalSplits = ownerId ? [{ personId: ownerId, cents: totalCents }] : [];
+    }
+
     newPurchases.push({
       id: 'stmt_' + crypto.randomUUID(),
       cardId,
@@ -307,8 +343,8 @@ export function planIncrementalStatementImport(
       description: row.description,
       category,
       totalCents,
-      installments: Math.max(1, row.count),
-      splits: ownerId ? [{ personId: ownerId, cents: totalCents }] : [],
+      installments,
+      splits: finalSplits,
       statementAmounts: { [statementMonth]: Math.round(row.cents) },
       source: 'statement',
       externalId: null,

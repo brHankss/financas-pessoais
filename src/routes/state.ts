@@ -65,6 +65,9 @@ export async function handleStateRoutes(request: Request, env: Env, pathname: st
       return errorJson('Dados de importação inválidos. Informe cardId, month (YYYY-MM) e items.', 400);
     }
 
+    const state = await loadFullState(env.DB);
+    const validPeople = new Set(state.people.map((p) => p.id));
+
     const sanitized: StatementImportRow[] = [];
     for (const raw of body.items) {
       if (!raw || typeof raw.description !== 'string' || !raw.description.trim()) continue;
@@ -73,6 +76,20 @@ export async function handleStateRoutes(request: Request, env: Env, pathname: st
       if (!Number.isSafeInteger(cents) || cents <= 0) continue;
       const count = Math.max(1, Math.min(99, Math.floor(Number(raw.count) || 1)));
       const index = Math.max(1, Math.min(count, Math.floor(Number(raw.index) || 1)));
+
+      const cleanSplits = Array.isArray(raw.splits)
+        ? raw.splits
+            .filter(
+              (sp) =>
+                sp &&
+                typeof sp.personId === 'string' &&
+                sp.personId.trim() &&
+                (validPeople.size === 0 || validPeople.has(sp.personId.trim())) &&
+                Math.round(Number(sp.cents) || 0) > 0,
+            )
+            .map((sp) => ({ personId: sp.personId.trim(), cents: Math.round(Number(sp.cents)) }))
+        : undefined;
+
       sanitized.push({
         date: raw.date,
         description: raw.description.trim(),
@@ -80,13 +97,18 @@ export async function handleStateRoutes(request: Request, env: Env, pathname: st
         index,
         count,
         category: typeof raw.category === 'string' && raw.category.trim() ? raw.category.trim() : undefined,
-        personId: typeof raw.personId === 'string' && raw.personId.trim() ? raw.personId.trim() : undefined,
+        personId:
+          typeof raw.personId === 'string' &&
+          raw.personId.trim() &&
+          (validPeople.size === 0 || validPeople.has(raw.personId.trim()))
+            ? raw.personId.trim()
+            : undefined,
+        splits: cleanSplits && cleanSplits.length ? cleanSplits : undefined,
       });
     }
 
-    const state = await loadFullState(env.DB);
     const defaultOwner =
-      (body.defaultPersonId && state.people.some((p) => p.id === body.defaultPersonId) ? body.defaultPersonId : null) ||
+      (body.defaultPersonId && validPeople.has(body.defaultPersonId) ? body.defaultPersonId : null) ||
       state.people.find((p) => p.isOwner)?.id ||
       state.people[0]?.id ||
       'p_italo';

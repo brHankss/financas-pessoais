@@ -172,6 +172,7 @@ export interface StatementImportRow {
   count: number;
   category?: string;
   personId?: string;
+  splits?: PurchaseSplit[];
 }
 
 export interface StatementImportPlanItem extends StatementImportRow {

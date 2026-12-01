@@ -3,11 +3,22 @@
 // and deterministic occurrence-indexed deduplication keys matching src/lib/dedup.ts.
 window.StatementReader = (() => {
   const months = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
-  const datePattern = /^(\d{1,2})(?:\s*[/.-]\s*|\s+)(\d{1,2}|jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)(?:\s*[/.-]\s*(\d{4}|\d{2}))?\.?\s+/i;
+  const datePattern = /^(\d{1,2})(?:\s*[/.-]\s*|\s+(?:de\s+)?)(\d{1,2}|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*)(?:(?:\s*[/.-]\s*|\s+(?:de\s+)?)(\d{4}|\d{2}))?\.?\s+/i;
   const isoDateExact = /^(\d{4})-(\d{2})-(\d{2})/;
   const brDateExact = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/;
   const moneyPattern = /(?:R\$\s*)?(-?\s*(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})\s*([CD+-])?$/i;
   const installmentPattern = /(?:\b(?:parc(?:ela)?\.?)\s*)?\b(\d{1,2})\s*(?:\/|\bde\b)\s*(\d{1,2})\b/i;
+
+  function monthFromToken(token) {
+    const num = Number(token);
+    if (Number.isInteger(num) && num >= 1 && num <= 12) return num;
+    const prefix = String(token || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .slice(0, 3);
+    return months.indexOf(prefix) + 1;
+  }
 
   function extractInstallment(raw) {
     const trimmed = String(raw || '').trim();
@@ -78,7 +89,7 @@ window.StatementReader = (() => {
     }
     const textDate = (s + ' ').match(datePattern);
     if (textDate) {
-      const m = Number(textDate[2]) || months.indexOf(textDate[2].toLowerCase()) + 1;
+      const m = monthFromToken(textDate[2]);
       const year = textDate[3]
         ? Number(textDate[3].length === 2 ? '20' + textDate[3] : textDate[3])
         : Number(month.slice(0, 4)) - Number(m > Number(month.slice(5)));
@@ -116,7 +127,10 @@ window.StatementReader = (() => {
     const body = line.slice(date[0].length).trim();
     const money = body.match(moneyPattern);
     if (!money) return null;
-    let description = body.slice(0, money.index).trim();
+    let description = body
+      .slice(0, money.index)
+      .replace(/^(?:[•*]{2,}\s*\d{4}|final\s+\d{4})\s*[-–·:]?\s*/i, '')
+      .trim();
     if (
       /^-|^\(|[-(]\s*(?:R\$)?\s*$/.test(description) ||
       /[-C]/i.test(money[2] || '') ||
@@ -129,7 +143,7 @@ window.StatementReader = (() => {
     description = inst.description;
     const cents = Number(money[1].replace(/[^0-9]/g, ''));
     if (!description || !Number.isSafeInteger(cents) || cents <= 0) return null;
-    const m = Number(date[2]) || months.indexOf(date[2].toLowerCase()) + 1;
+    const m = monthFromToken(date[2]);
     const year = date[3]
       ? Number(date[3].length === 2 ? '20' + date[3] : date[3])
       : Number(month.slice(0, 4)) - Number(m > Number(month.slice(5)));
@@ -271,9 +285,20 @@ window.StatementReader = (() => {
     });
   }
 
+  async function loadPdfJs() {
+    try {
+      const pdfjs = await import('/vendor/pdfjs/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+      return pdfjs;
+    } catch {
+      const pdfjs = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@5.6.205/legacy/build/pdf.worker.min.mjs';
+      return pdfjs;
+    }
+  }
+
   async function readPdf(file, month) {
-    const pdfjs = await import('/vendor/pdfjs/pdf.min.mjs');
-    pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+    const pdfjs = await loadPdfJs();
     const request = pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false, useSystemFonts: true });
     request.onPassword = (update, reason) => {
       const password = window.prompt(reason === 2 ? 'Senha incorreta. Digite novamente a senha do PDF.' : 'Digite a senha deste PDF.');
@@ -429,6 +454,7 @@ window.StatementReader = (() => {
   return {
     read,
     parseCsvText,
+    parsePdfLine,
     normalize,
     inferCategory,
     baseSignature,
