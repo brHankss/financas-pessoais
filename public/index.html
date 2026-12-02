@@ -891,6 +891,7 @@
     <h2 id="review-title">Dividir fatura em PDF por pessoa</h2>
     <p id="review-context"></p>
     <div id="review-summary" class="review-banner"></div>
+    <div id="review-holders-map" class="review-holders-box" hidden></div>
     <div id="review-totals" class="review-totals-strip" hidden></div>
     <div id="review-bulk-bar" class="review-bulk-bar" hidden>
       <div class="flex flex-wrap items-center gap-2">
@@ -2639,6 +2640,81 @@
         bulkSel.innerHTML = personOptions(prev && state.people.some((p) => p.id === prev) ? prev : getOwnerId());
       }
 
+      function holderKeyForRow(r) {
+        if (!r.holderName && !r.cardLast4) return '';
+        return `${r.holderName || ''}|${r.cardLast4 || ''}`;
+      }
+
+      function holderLabelForRow(r) {
+        if (!r.holderName && !r.cardLast4) return '';
+        const base = r.holderName || (r.isAdditional ? 'Adicional' : 'Cartão');
+        return r.cardLast4 ? `${base} •••• ${r.cardLast4}` : base;
+      }
+
+      function renderReviewHoldersMap() {
+        const box = document.getElementById('review-holders-map');
+        if (!box || !draft || !draft.newItems.length) {
+          if (box) { box.hidden = true; box.innerHTML = ''; }
+          return;
+        }
+        const groups = new Map();
+        for (const item of draft.newItems) {
+          const k = holderKeyForRow(item);
+          if (!k) continue;
+          const g = groups.get(k) || {
+            key: k,
+            holderName: item.holderName || (item.isAdditional ? `Adicional •••• ${item.cardLast4}` : `Cartão •••• ${item.cardLast4}`),
+            rawName: item.holderName || '',
+            cardLast4: item.cardLast4 || '',
+            isAdditional: Boolean(item.isAdditional),
+            count: 0,
+            totalCents: 0,
+            assignedPersonId: item.holderAssignedPersonId || item.personId || '',
+          };
+          g.count++;
+          if (item.included) g.totalCents += item.cents;
+          groups.set(k, g);
+        }
+
+        if (!groups.size) {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+
+        box.hidden = false;
+        const rows = [...groups.values()];
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold">Titular e adicionais detectados na fatura</span>
+            <span class="text-[11px] text-zinc-500">Pré-definidos automaticamente — ajuste se necessário</span>
+          </div>
+          ${rows.map((g) => {
+            const matched = g.rawName ? StatementReader.matchHolderToPerson(g.rawName, g.isAdditional, state.people) : null;
+            const currentVal = draft.holderMap?.[g.key] || g.assignedPersonId || getOwnerId();
+            const suggestCreate = Boolean(g.rawName && !matched);
+            return `
+              <div class="review-holder-row" data-holder-key="${esc(g.key)}">
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <strong>${esc(g.holderName)}</strong>
+                    ${g.cardLast4 ? `<span class="holder-pill">•••• ${esc(g.cardLast4)}</span>` : ''}
+                    ${g.isAdditional ? '<span class="origin-badge origin-pluggy">Adicional</span>' : ''}
+                  </div>
+                  <small class="text-[11px] text-zinc-500">${g.count} compra(s) · ${fmtCents(g.totalCents)}</small>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select class="bill-field" style="min-height:32px;padding:2px 8px;font-size:12px;" data-holder-person="${esc(g.key)}">
+                    ${personOptions(currentVal)}
+                  </select>
+                  ${suggestCreate ? `<button type="button" class="bill-mini-btn" data-create-holder="${esc(g.rawName)}" data-create-holder-key="${esc(g.key)}">+ Cadastrar ${esc(g.rawName.split(' ')[0])}</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        `;
+      }
+
       function renderReviewRows() {
         const container = document.getElementById('review-rows');
         const saveBtn = document.getElementById('review-save');
@@ -2646,6 +2722,7 @@
           container.innerHTML =
             '<p class="py-3 text-sm text-zinc-500">Todas as compras desta fatura já foram importadas anteriormente. Seus rateios, responsáveis e categorias permanecerão intactos.</p>';
           saveBtn.hidden = true;
+          renderReviewHoldersMap();
           renderReviewTotals();
           renderReviewBulkControls();
           return;
@@ -2656,19 +2733,26 @@
           const splitSum = (item.splits || []).reduce((s, sp) => s + (Math.round(Number(sp.cents) || 0)), 0);
           const diff = item.cents - splitSum;
           const splitOk = diff === 0 && (item.splits || []).some((sp) => sp.personId && Math.round(Number(sp.cents) || 0) > 0);
+          const hLabel = holderLabelForRow(item);
           return `
             <div class="review-row ${item.included ? '' : 'is-unchecked'}" data-index="${i}">
               <div class="review-row-head">
                 <label>
                   <input type="checkbox" data-include ${item.included ? 'checked' : ''}>
                   <span>
-                    ${esc(item.description)}
+                    <span class="inline-flex items-center flex-wrap gap-1.5">
+                      <span>${esc(item.description)}</span>
+                      ${hLabel ? `<span class="holder-pill">${esc(hLabel)}</span>` : ''}
+                    </span>
                     <small>${fmtDate(item.date)} · ${item.count === 1 ? 'À vista' : 'Parcela ' + item.index + '/' + item.count}${item.occurrenceIndex > 1 ? ' · Ocorrência #' + item.occurrenceIndex : ''}</small>
                   </span>
                 </label>
-                <div class="text-right shrink-0">
-                  <strong class="text-sm tabular-nums">${fmtCents(item.cents)}</strong>
-                  <select class="bill-field block mt-1" style="min-height:30px;padding:2px 6px;font-size:11px;" data-category>
+                <div class="text-right shrink-0 flex flex-col items-end gap-1">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[11px] text-zinc-400">R$</span>
+                    <input type="number" step="0.01" min="0.01" class="bill-field review-amount-input" data-row-amount value="${(item.cents / 100).toFixed(2)}" aria-label="Valor da compra em reais" />
+                  </div>
+                  <select class="bill-field" style="min-height:28px;padding:2px 6px;font-size:11px;" data-category>
                     ${CATEGORIES.map((cat) => `<option value="${esc(cat)}" ${cat === (item.category || 'Compras') ? 'selected' : ''}>${esc(cat)}</option>`).join('')}
                   </select>
                 </div>
@@ -2707,6 +2791,7 @@
           `;
         }).join('');
 
+        renderReviewHoldersMap();
         renderReviewTotals();
         renderReviewBulkControls();
       }
@@ -2731,7 +2816,7 @@
         if (impPdfBtn) impPdfBtn.disabled = true;
         targetStatus.textContent = file.name.toLowerCase().endsWith('.csv') ? 'Lendo fatura CSV…' : 'Lendo as páginas do PDF…';
         try {
-          const { rows, skipped } = await StatementReader.read(file, resolvedMonth);
+          const { rows, skipped, holders } = await StatementReader.read(file, resolvedMonth);
           if (!rows.length) {
             targetStatus.textContent = 'Nenhuma compra reconhecida. Use um PDF selecionável (não escaneado como imagem) ou CSV com data, descrição e valor.';
             return;
@@ -2739,28 +2824,47 @@
           const existing = getMonthInstallments(resolvedMonth, true).filter((r) => r.cardId === resolvedCardId);
           const reconciled = StatementReader.reconcileIncremental(existing, resolvedCardId, resolvedMonth, rows);
           const owner = getOwnerId();
+          const holderMap = {};
+
+          const newItems = reconciled.newItems.map((r) => {
+            const hKey = holderKeyForRow(r);
+            let prePersonId = owner;
+            if (hKey) {
+              if (!holderMap[hKey]) {
+                const autoMatch = StatementReader.matchHolderToPerson(r.holderName, r.isAdditional, state.people);
+                holderMap[hKey] = autoMatch || owner;
+              }
+              prePersonId = holderMap[hKey];
+            }
+            return {
+              ...r,
+              included: true,
+              category: r.category || 'Compras',
+              mode: 'single',
+              personId: prePersonId,
+              holderAssignedPersonId: prePersonId,
+              splits: [{ personId: prePersonId, cents: r.cents }],
+            };
+          });
+
           draft = {
             cardId: resolvedCardId,
             month: resolvedMonth,
             fileName: file.name,
             skippedLines: skipped,
+            holders: holders || [],
+            holderMap,
             fromView: currentView,
             statusEl: targetStatus,
-            newItems: reconciled.newItems.map((r) => ({
-              ...r,
-              included: true,
-              category: r.category || 'Compras',
-              mode: 'single',
-              personId: owner,
-              splits: [{ personId: owner, cents: r.cents }],
-            })),
+            newItems,
             duplicateItems: reconciled.duplicateItems,
           };
 
+          const totalReadCents = rows.reduce((s, r) => s + r.cents, 0);
           document.getElementById('review-context').textContent = `${getCard(resolvedCardId).name} · ${monthLabel(resolvedMonth)} · ${file.name}`;
           document.getElementById('review-summary').textContent =
-            `${draft.newItems.length} nova(s) compra(s) para dividir · ${draft.duplicateItems.length} compra(s) já existente(s) ignorada(s)` +
-            (skipped ? ` · ${skipped} linha(s) não reconhecida(s)` : '');
+            `${draft.newItems.length} nova(s) compra(s) (${fmtCents(totalReadCents)} lidos no PDF) · ${draft.duplicateItems.length} já existente(s) ignorada(s)` +
+            (holders?.length ? ` · ${holders.length} portador(es) detectado(s)` : '');
           document.getElementById('review-error').textContent = '';
           document.getElementById('review-inline-person').hidden = true;
 
@@ -2861,6 +2965,51 @@
 
       document.getElementById('review-cancel').onclick = () => review.close();
 
+      // Cardholder (titular / additional) mapping controls
+      document.getElementById('review-holders-map').addEventListener('change', (e) => {
+        if (!draft) return;
+        const sel = e.target.closest('[data-holder-person]');
+        if (!sel) return;
+        const key = sel.dataset.holderPerson;
+        const pid = sel.value;
+        if (!key || !pid) return;
+        draft.holderMap[key] = pid;
+        for (const item of draft.newItems) {
+          if (holderKeyForRow(item) === key) {
+            item.mode = 'single';
+            item.personId = pid;
+            item.holderAssignedPersonId = pid;
+            item.splits = [{ personId: pid, cents: item.cents }];
+          }
+        }
+        renderReviewRows();
+      });
+
+      document.getElementById('review-holders-map').addEventListener('click', (e) => {
+        if (!draft) return;
+        const btn = e.target.closest('[data-create-holder]');
+        if (!btn) return;
+        const fullName = btn.dataset.createHolder.trim();
+        const key = btn.dataset.createHolderKey;
+        if (!fullName) return;
+        const displayName = fullName.split(' ').slice(0, 2).join(' ');
+        const newId = crypto.randomUUID();
+        state.people.push({ id: newId, name: displayName, role: 'Família', isOwner: false });
+        draft.holderMap[key] = newId;
+        for (const item of draft.newItems) {
+          if (holderKeyForRow(item) === key) {
+            item.mode = 'single';
+            item.personId = newId;
+            item.holderAssignedPersonId = newId;
+            item.splits = [{ personId: newId, cents: item.cents }];
+          }
+        }
+        saveState();
+        populateSelects();
+        renderReviewRows();
+        showToast(`${displayName} cadastrado(a) e atribuído(a) às compras do adicional.`);
+      });
+
       // Bulk assign & inline new person inside the review modal
       document.getElementById('review-bulk-apply').onclick = () => {
         if (!draft) return;
@@ -2902,7 +3051,7 @@
         showToast(`${name} adicionado(a) para o rateio.`);
       };
 
-      // Interactive delegation inside #review-rows (chips, split editor, checkboxes, categories)
+      // Interactive delegation inside #review-rows (chips, split editor, checkboxes, categories, amount edit)
       document.getElementById('review-rows').addEventListener('click', (e) => {
         if (!draft) return;
         const rowEl = e.target.closest('.review-row');
@@ -2975,6 +3124,7 @@
         if (e.target.matches('[data-include]')) {
           item.included = e.target.checked;
           rowEl.classList.toggle('is-unchecked', !item.included);
+          renderReviewHoldersMap();
           renderReviewTotals();
           return;
         }
@@ -2993,11 +3143,38 @@
 
       document.getElementById('review-rows').addEventListener('input', (e) => {
         if (!draft) return;
-        if (!e.target.matches('[data-split-val]')) return;
         const rowEl = e.target.closest('.review-row');
+        if (!rowEl) return;
         const item = draft.newItems[Number(rowEl.dataset.index)];
+        if (!item) return;
+
+        if (e.target.matches('[data-row-amount]')) {
+          const newCents = Math.max(1, Math.round((Number(e.target.value) || 0) * 100));
+          item.cents = newCents;
+          if (item.mode === 'single') {
+            item.splits = [{ personId: item.personId, cents: newCents }];
+          } else if (item.splits && item.splits.length) {
+            const footStatus = rowEl.querySelector('.review-split-foot span');
+            const splitSum = item.splits.reduce((s, sp) => s + sp.cents, 0);
+            const diff = item.cents - splitSum;
+            const splitOk = diff === 0 && item.splits.some((sp) => sp.personId && sp.cents > 0);
+            if (footStatus) {
+              footStatus.className = `font-semibold tabular-nums ${splitOk ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}`;
+              footStatus.textContent = splitOk
+                ? `Soma confere (${fmtCents(item.cents)}) ✓`
+                : diff > 0
+                  ? `Faltam ${fmtCents(diff)}`
+                  : `Excedeu ${fmtCents(-diff)}`;
+            }
+          }
+          renderReviewHoldersMap();
+          renderReviewTotals();
+          return;
+        }
+
+        if (!e.target.matches('[data-split-val]')) return;
         const sIdx = Number(e.target.closest('[data-split-index]').dataset.splitIndex);
-        if (!item || !item.splits[sIdx]) return;
+        if (!item.splits[sIdx]) return;
         item.splits[sIdx].cents = Math.max(0, Math.round((Number(e.target.value) || 0) * 100));
         const splitSum = item.splits.reduce((s, sp) => s + sp.cents, 0);
         const diff = item.cents - splitSum;
