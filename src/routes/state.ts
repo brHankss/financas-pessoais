@@ -1,5 +1,13 @@
 import type { Env, FinancialState, StatementImportRow } from '../types';
-import { ensureSchema, insertCardPurchasesIncremental, loadFullState, saveFullState } from '../lib/db';
+import {
+  WORKSPACE_VERSION,
+  ensureSchema,
+  getDefaultState,
+  insertCardPurchasesIncremental,
+  loadFullState,
+  resetAllWorkspaceData,
+  saveFullState,
+} from '../lib/db';
 import { planIncrementalStatementImport } from '../lib/dedup';
 import { errorJson, json, parseJsonBody } from '../lib/http';
 
@@ -33,7 +41,7 @@ export async function handleStateRoutes(request: Request, env: Env, pathname: st
         d1Connected: false,
       });
     }
-    if (request.headers.get('X-Workspace-Version') !== 'fresh-20261121') {
+    if (request.headers.get('X-Workspace-Version') !== WORKSPACE_VERSION) {
       return errorJson('Atualize a página antes de salvar.', 409);
     }
     const body = await parseJsonBody<{ state?: FinancialState }>(request);
@@ -47,6 +55,17 @@ export async function handleStateRoutes(request: Request, env: Env, pathname: st
       storage: 'cloudflare-d1',
       d1Connected: true,
       savedAt: new Date().toISOString(),
+    });
+  }
+
+  if (pathname === '/api/reset' && request.method === 'POST') {
+    if (env.DB) {
+      await resetAllWorkspaceData(env.DB);
+    }
+    return json({
+      ok: true,
+      state: getDefaultState(),
+      resetAt: new Date().toISOString(),
     });
   }
 

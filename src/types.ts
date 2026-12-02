@@ -101,6 +101,42 @@ export interface Investment {
   gross: number;
 }
 
+export interface CashItem {
+  id: string;
+  title: string;
+  kind: 'income' | 'expense';
+  category: string;
+  amount: number;
+  dueDate: string; // YYYY-MM-DD
+  recurring: 'once' | 'monthly';
+  accountId: string | null;
+  settledMonths: Record<string, boolean>;
+  note: string;
+}
+
+export interface Receivable {
+  id: string;
+  debtorName: string;
+  personId: string | null;
+  description: string;
+  kind: string;
+  amount: number;
+  receivedAmount: number;
+  expectedDate: string; // YYYY-MM-DD
+  accountId: string | null;
+  status: 'open' | 'partial' | 'paid';
+  paidAt: string | null;
+  note: string;
+}
+
+export interface CardBillPayment {
+  cardId: string;
+  month: string;
+  paidAmount: number;
+  accountId: string | null;
+  paidAt: string;
+}
+
 export interface FinancialState {
   theme: 'dark' | 'light';
   monthlyBudgetCap: number;
@@ -113,6 +149,9 @@ export interface FinancialState {
   fixedIncomes: FixedIncome[];
   bankTransactions: BankTransaction[];
   investments: Investment[];
+  cashItems: CashItem[];
+  receivables: Receivable[];
+  cardBillPayments: CardBillPayment[];
 }
 
 export type ImportGroup = 'accounts' | 'cards' | 'investments';

@@ -126,11 +126,13 @@
         <button type="button" data-view="dashboard" title="Resumo geral" class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">FP</button>
         <div class="w-6 h-px bg-zinc-200 dark:bg-zinc-800 my-1"></div>
         <button type="button" data-view="dashboard" title="Resumo" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></button>
+        <button type="button" data-view="cash" title="Caixa e calendário" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="calendar-clock" class="w-4 h-4"></i></button>
+        <button type="button" data-view="receivables" title="Recebíveis" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="hand-coins" class="w-4 h-4"></i></button>
         <button type="button" data-view="cards" title="Cartões e rateio" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="credit-card" class="w-4 h-4"></i></button>
         <button type="button" data-view="transactions" title="Extrato e rendas" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>
         <button type="button" data-view="investments" title="Investimentos" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="trending-up" class="w-4 h-4"></i></button>
         <button type="button" data-view="market" title="Mercado e notícias" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="newspaper" class="w-4 h-4"></i></button>
-<button type="button" data-view="imports" title="Importação" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></button>
+        <button type="button" data-view="imports" title="Importação" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></button>
         <button type="button" data-view="settings" title="Pessoas e ajustes" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i></button>
       </div>
       <div class="flex flex-col items-center gap-2">
@@ -160,6 +162,14 @@
         <button type="button" data-view="dashboard" class="nav-btn active w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between transition">
           <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Resumo geral</span>
         </button>
+        <button type="button" data-view="cash" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Caixa e calendário</span>
+          <span id="side-cnt-cash" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 tabular-nums">0</span>
+        </button>
+        <button type="button" data-view="receivables" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="hand-coins" class="w-4 h-4"></i>Recebíveis</span>
+          <span id="side-cnt-recv" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 tabular-nums">0</span>
+        </button>
         <button type="button" data-view="cards" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
           <span class="flex items-center gap-2.5"><i data-lucide="credit-card" class="w-4 h-4"></i>Cartões e rateio</span>
           <span id="side-cnt-cards" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-zinc-100 dark:bg-zinc-800 tabular-nums">0</span>
@@ -175,7 +185,7 @@
           <span class="flex items-center gap-2.5"><i data-lucide="newspaper" class="w-4 h-4"></i>Mercado e notícias</span>
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         </button>
-<button type="button" data-view="imports" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex gap-2.5"><i data-lucide="download" class="w-4 h-4"></i>Importação</button>
+        <button type="button" data-view="imports" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex gap-2.5"><i data-lucide="download" class="w-4 h-4"></i>Importação</button>
         <button type="button" data-view="settings" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
           <span class="flex items-center gap-2.5"><i data-lucide="users" class="w-4 h-4"></i>Pessoas e ajustes</span>
         </button>
@@ -214,10 +224,11 @@
             <button type="button" id="btn-prev-month" class="px-2 py-1 text-zinc-500 hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 text-xs">&lt;</button>
             <select id="global-month-filter" class="bg-transparent text-xs font-semibold px-1.5 py-1 focus:outline-none cursor-pointer">
               <option value="2026-10">Out 2026</option>
-              <option value="2026-11" selected>Nov 2026</option>
-              <option value="2026-12">Dez 2026</option>
+              <option value="2026-11">Nov 2026</option>
+              <option value="2026-12" selected>Dez 2026</option>
               <option value="2027-01">Jan 2027</option>
               <option value="2027-02">Fev 2027</option>
+              <option value="2027-03">Mar 2027</option>
             </select>
             <button type="button" id="btn-next-month" class="px-2 py-1 text-zinc-500 hover:bg-zinc-200/60 dark:hover:bg-zinc-700/60 text-xs">&gt;</button>
           </div>
@@ -346,6 +357,155 @@
                 <button type="button" data-view="cards" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">Ver cartões</button>
               </div>
               <div id="dash-recent-list" class="divide-y hairline"></div>
+            </div>
+          </section>
+
+          <!-- VIEW: CASH FLOW & CALENDAR -->
+          <section id="view-cash" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Caixa e calendário financeiro</h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Acompanhe seu saldo atual (contas + investimentos), programe entradas, dívidas e faturas por dia e dê check para atualizar o caixa na hora.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-cash-set-balance" class="h-9 px-3 rounded-xl border hairline bg-white dark:bg-[#1B1E28] hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="wallet" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>Ajustar saldo atual</span>
+                </button>
+                <button type="button" id="btn-cash-new-in" class="h-9 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Agendar recebimento</span>
+                </button>
+                <button type="button" id="btn-cash-new-out" class="h-9 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                  <span>Agendar dívida / fatura</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="card rounded-2xl p-4 space-y-1.5 border-blue-200 dark:border-blue-500/30">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Caixa atual</p>
+                  <label class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400 cursor-pointer">
+                    <input type="checkbox" id="cash-include-inv" checked class="w-3.5 h-3.5 accent-blue-600" />
+                    <span>+ Invest.</span>
+                  </label>
+                </div>
+                <p id="cash-kpi-current" class="text-xl font-extrabold tabular-nums">R$ 0,00</p>
+                <p id="cash-kpi-current-sub" class="text-[11px] text-zinc-400">Contas: R$ 0,00 · Investimentos: R$ 0,00</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">A receber no mês</p>
+                <p id="cash-kpi-in" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">R$ 0,00</p>
+                <p id="cash-kpi-in-sub" class="text-[11px] text-zinc-400">Já recebido: R$ 0,00</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">A pagar no mês</p>
+                <p id="cash-kpi-out" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">R$ 0,00</p>
+                <p id="cash-kpi-out-sub" class="text-[11px] text-zinc-400">Já pago: R$ 0,00</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Saldo projetado</p>
+                <p id="cash-kpi-proj" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">R$ 0,00</p>
+                <p id="cash-kpi-proj-sub" class="text-[11px] text-zinc-400">Caixa atual + a receber − a pagar</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <!-- Calendar -->
+              <div class="lg:col-span-6 card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 id="cash-cal-title" class="text-sm font-bold">Calendário</h3>
+                    <p class="text-[11px] text-zinc-400">Clique em um dia para ver ou agendar entradas e vencimentos.</p>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" id="cash-cal-clear-day" class="hidden h-7 px-2.5 rounded-lg bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 text-[11px] font-semibold">Mostrar mês inteiro</button>
+                    <button type="button" id="cash-cal-prev" class="h-7 w-7 rounded-lg border hairline flex items-center justify-center text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800">&lt;</button>
+                    <button type="button" id="cash-cal-next" class="h-7 w-7 rounded-lg border hairline flex items-center justify-center text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800">&gt;</button>
+                  </div>
+                </div>
+                <div class="cash-cal-weekdays">
+                  <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+                </div>
+                <div id="cash-calendar" class="cash-cal-grid"></div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t hairline text-[11px] text-zinc-400">
+                  <div class="flex items-center gap-3">
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Entradas / recebíveis</span>
+                    <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Dívidas / faturas</span>
+                  </div>
+                  <button type="button" id="cash-add-selected-day" class="hidden text-blue-600 dark:text-blue-400 font-semibold hover:underline">+ Agendar neste dia</button>
+                </div>
+              </div>
+
+              <!-- Checklist / Schedule -->
+              <div class="lg:col-span-6 card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 id="cash-list-title" class="text-sm font-bold">Programação do mês</h3>
+                    <p id="cash-list-sub" class="text-[11px] text-zinc-400">Marque o check (✓) quando receber ou pagar para atualizar seu caixa atual.</p>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-[11px]" id="cash-filter-bar">
+                  <button type="button" data-cash-filter="all" class="cash-filter-btn px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold">Todos</button>
+                  <button type="button" data-cash-filter="pending" class="cash-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">Pendentes</button>
+                  <button type="button" data-cash-filter="income" class="cash-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">A receber</button>
+                  <button type="button" data-cash-filter="expense" class="cash-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">A pagar</button>
+                  <button type="button" data-cash-filter="settled" class="cash-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">Quitados</button>
+                </div>
+                <div id="cash-schedule-list" class="divide-y hairline"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW: RECEIVABLES -->
+          <section id="view-receivables" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Recebíveis</h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Controle empréstimos, vendas, reembolsos e valores que outras pessoas devem a você fora das faturas de cartão.</p>
+              </div>
+              <button type="button" id="btn-new-receivable" class="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Novo recebível</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Total em aberto</p>
+                <p id="recv-kpi-open" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">R$ 0,00</p>
+                <p id="recv-kpi-open-sub" class="text-[11px] text-zinc-400">0 recebível(is) pendente(s)</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Previsto no mês</p>
+                <p id="recv-kpi-month" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">R$ 0,00</p>
+                <p id="recv-kpi-month-sub" class="text-[11px] text-zinc-400">Aparece automaticamente no Caixa</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Já recebido</p>
+                <p id="recv-kpi-paid" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">R$ 0,00</p>
+                <p id="recv-kpi-paid-sub" class="text-[11px] text-zinc-400">Somado ao seu saldo atual</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Em atraso</p>
+                <p id="recv-kpi-overdue" class="text-xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">R$ 0,00</p>
+                <p id="recv-kpi-overdue-sub" class="text-[11px] text-zinc-400">0 vencido(s)</p>
+              </div>
+            </div>
+
+            <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5 text-[11px]" id="recv-filter-bar">
+                  <button type="button" data-recv-filter="open" class="recv-filter-btn px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold">Em aberto</button>
+                  <button type="button" data-recv-filter="all" class="recv-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">Todos</button>
+                  <button type="button" data-recv-filter="overdue" class="recv-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">Atrasados</button>
+                  <button type="button" data-recv-filter="paid" class="recv-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium">Quitados</button>
+                </div>
+                <input id="recv-search" type="text" placeholder="Buscar pessoa ou motivo..." class="h-8 px-3 rounded-lg border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs w-full sm:w-56" />
+              </div>
+              <div id="recv-list" class="divide-y hairline"></div>
             </div>
           </section>
 
@@ -803,10 +963,12 @@
                 </form>
 
                 <div class="pt-4 border-t hairline space-y-2">
-                  <h4 class="text-xs font-bold">Backup</h4>
+                  <h4 class="text-xs font-bold">Backup e limpeza</h4>
                   <div class="flex flex-wrap gap-2">
                     <button type="button" id="btn-export-json" class="h-8 px-3 rounded-lg border hairline text-xs font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800">Exportar JSON</button>
+                    <button type="button" id="btn-reset-all" class="h-8 px-3 rounded-lg border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold hover:bg-rose-100 dark:hover:bg-rose-500/20">Zerar todos os dados</button>
                   </div>
+                  <p class="text-[11px] text-zinc-400">Apaga contas, cartões, compras, investimentos, caixa, recebíveis e sincronizações do Meu Pluggy para recomeçar do zero.</p>
                 </div>
               </div>
             </div>
@@ -880,11 +1042,11 @@
   <!-- Mobile Bottom Navigation -->
   <nav id="mobile-nav" aria-label="Navegação principal" class="md:hidden fixed bottom-0 inset-x-0 z-30 h-14 border-t hairline bg-white/95 dark:bg-[#12141B]/95 backdrop-blur grid grid-cols-6 text-[10px] font-medium">
     <button type="button" data-view="dashboard" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Resumo</button>
+    <button type="button" data-view="cash" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Caixa</button>
+    <button type="button" data-view="receivables" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="hand-coins" class="w-4 h-4"></i>Receb.</button>
     <button type="button" data-view="cards" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="credit-card" class="w-4 h-4"></i>Cartões</button>
     <button type="button" data-view="investments" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="trending-up" class="w-4 h-4"></i>Invest.</button>
-    <button type="button" data-view="market" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="newspaper" class="w-4 h-4"></i>Mercado</button>
-<button type="button" data-view="imports" class="flex flex-col items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i>Importar</button>
-    <button type="button" data-view="transactions" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="arrow-left-right" class="w-4 h-4"></i>Extrato</button>
+    <button type="button" data-view="settings" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Mais</button>
   </nav>
 
   <dialog id="statement-dialog" aria-labelledby="review-title">
@@ -1067,6 +1229,142 @@
     </div>
   </div>
 
+  <div id="modal-cash-item" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="absolute inset-0 modal-backdrop" data-close-modal="modal-cash-item"></div>
+    <div class="relative w-full sm:max-w-md card rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="modal-cash-item-title" class="text-sm font-bold">Programar lançamento no caixa</h3>
+        <button type="button" data-close-modal="modal-cash-item" class="p-1 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="form-cash-item" class="space-y-3">
+        <input id="ci-edit-id" type="hidden" value="" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="ci-kind" class="h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-semibold">
+            <option value="income">Entrada / Recebimento (+)</option>
+            <option value="expense">Dívida / Fatura / Conta (−)</option>
+          </select>
+          <input id="ci-amount" type="number" step="0.01" min="0.01" required placeholder="Valor R$" class="h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm font-bold" />
+        </div>
+        <input id="ci-title" type="text" required placeholder="Descrição (ex.: Salário, Aluguel, Fatura Nubank)" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="ci-date" class="block text-[11px] text-zinc-400 mb-1">Dia / Vencimento</label>
+            <input id="ci-date" type="date" required class="w-full h-10 px-2.5 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs" />
+          </div>
+          <div>
+            <label for="ci-recurring" class="block text-[11px] text-zinc-400 mb-1">Frequência</label>
+            <select id="ci-recurring" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs">
+              <option value="once">Uma vez (nesta data)</option>
+              <option value="monthly">Todo mês (neste dia)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="ci-cat" class="h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs"></select>
+          <select id="ci-acc" class="h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs"></select>
+        </div>
+        <input id="ci-note" type="text" placeholder="Observação (opcional)" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+        <button id="ci-submit-btn" type="submit" class="w-full h-10 rounded-xl bg-blue-600 text-white text-sm font-semibold">Salvar no calendário</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-cash-balance" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="absolute inset-0 modal-backdrop" data-close-modal="modal-cash-balance"></div>
+    <div class="relative w-full sm:max-w-md card rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold">Ajustar saldo atual do caixa</h3>
+        <button type="button" data-close-modal="modal-cash-balance" class="p-1 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-zinc-500">Informe quanto você tem em conta hoje. Os investimentos cadastrados são somados automaticamente ao caixa quando a opção "+ Invest." estiver ativa.</p>
+      <form id="form-cash-balance" class="space-y-3">
+        <div>
+          <label for="cb-account" class="block text-[11px] text-zinc-400 mb-1">Conta</label>
+          <select id="cb-account" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-semibold"></select>
+        </div>
+        <div id="cb-new-name-wrap" class="hidden">
+          <label for="cb-new-name" class="block text-[11px] text-zinc-400 mb-1">Nome da conta</label>
+          <input id="cb-new-name" type="text" placeholder="Ex.: Caixa principal, Nubank, Itaú" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+        </div>
+        <div>
+          <label for="cb-amount" class="block text-[11px] text-zinc-400 mb-1">Saldo atual em conta (R$)</label>
+          <input id="cb-amount" type="number" step="0.01" required placeholder="0,00" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm font-bold" />
+        </div>
+        <button type="submit" class="w-full h-10 rounded-xl bg-blue-600 text-white text-sm font-semibold">Salvar saldo atual</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-receivable" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="absolute inset-0 modal-backdrop" data-close-modal="modal-receivable"></div>
+    <div class="relative w-full sm:max-w-md card rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center">
+        <h3 id="modal-recv-title" class="text-sm font-bold">Novo recebível</h3>
+        <button type="button" data-close-modal="modal-receivable" class="p-1 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="form-receivable" class="space-y-3">
+        <input id="recv-edit-id" type="hidden" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="recv-debtor" class="block text-[11px] text-zinc-400 mb-1">Quem te deve</label>
+            <input id="recv-debtor" type="text" list="recv-people-datalist" required placeholder="Nome da pessoa" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+            <datalist id="recv-people-datalist"></datalist>
+          </div>
+          <div>
+            <label for="recv-kind" class="block text-[11px] text-zinc-400 mb-1">Tipo</label>
+            <select id="recv-kind" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-semibold">
+              <option value="Empréstimo">Empréstimo</option>
+              <option value="Venda / Serviço">Venda / Serviço</option>
+              <option value="Reembolso">Reembolso</option>
+              <option value="Aluguel / Rateio">Aluguel / Rateio</option>
+              <option value="Outros">Outros</option>
+            </select>
+          </div>
+        </div>
+        <input id="recv-desc" type="text" required placeholder="Motivo / descrição (ex.: Empréstimo para conserto do carro)" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="recv-amount" class="block text-[11px] text-zinc-400 mb-1">Valor total (R$)</label>
+            <input id="recv-amount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm font-bold" />
+          </div>
+          <div>
+            <label for="recv-date" class="block text-[11px] text-zinc-400 mb-1">Previsão de recebimento</label>
+            <input id="recv-date" type="date" required class="w-full h-10 px-2.5 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs" />
+          </div>
+        </div>
+        <div>
+          <label for="recv-acc" class="block text-[11px] text-zinc-400 mb-1">Conta onde vai entrar ao dar check</label>
+          <select id="recv-acc" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs"></select>
+        </div>
+        <input id="recv-note" type="text" placeholder="Observação (ex.: Combinado em 2x no Pix)" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm" />
+        <button id="recv-submit-btn" type="submit" class="w-full h-10 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Salvar recebível</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-recv-partial" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+    <div class="absolute inset-0 modal-backdrop" data-close-modal="modal-recv-partial"></div>
+    <div class="relative w-full sm:max-w-sm card rounded-t-3xl sm:rounded-2xl p-5 space-y-3 shadow-2xl">
+      <div class="flex justify-between items-center">
+        <h3 class="text-sm font-bold">Registrar recebimento parcial</h3>
+        <button type="button" data-close-modal="modal-recv-partial" class="p-1 text-zinc-400"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="recv-partial-sub" class="text-xs text-zinc-500"></p>
+      <form id="form-recv-partial" class="space-y-3">
+        <input id="recv-partial-id" type="hidden" value="" />
+        <div>
+          <label for="recv-partial-amount" class="block text-[11px] text-zinc-400 mb-1">Valor recebido agora (R$)</label>
+          <input id="recv-partial-amount" type="number" step="0.01" min="0.01" required class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm font-bold" />
+        </div>
+        <div>
+          <label for="recv-partial-acc" class="block text-[11px] text-zinc-400 mb-1">Somar na conta</label>
+          <select id="recv-partial-acc" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs"></select>
+        </div>
+        <button type="submit" class="w-full h-10 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Confirmar e somar no caixa</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Optional Password Gate (only shown when APP_PASSWORD secret is configured in Cloudflare) -->
   <div id="cloud-auth-gate" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-zinc-950/85 backdrop-blur-md">
     <div class="w-full max-w-sm card rounded-2xl p-6 shadow-2xl space-y-4">
@@ -1096,15 +1394,35 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'financas_pessoais_fresh_20261121';
-      try { localStorage.removeItem('financas_pessoais_v3_state'); } catch {}
+      const STORAGE_KEY = 'financas_pessoais_fresh_20261202';
+      try {
+        localStorage.removeItem('financas_pessoais_v3_state');
+        localStorage.removeItem('financas_pessoais_fresh_20261121');
+      } catch {}
       const monthLabel = key => new Intl.DateTimeFormat('pt-BR', { month: 'short', year: 'numeric' }).format(new Date(key + '-15T12:00:00'));
       const CATEGORIES = ['Alimentação', 'Moradia', 'Saúde', 'Educação', 'Transporte', 'Lazer', 'Compras', 'Assinaturas', 'Salário', 'Extra', 'Outros'];
+      const CASH_CATEGORIES = ['Salário', 'Freelance / Extra', 'Fatura de cartão', 'Aluguel / Moradia', 'Empréstimo / Dívida', 'Contas fixas', 'Impostos / Taxas', 'Reembolso', 'Outros'];
 
       function addMonths(ym, off) {
         const [y, m] = ym.split('-').map(Number);
         const d = new Date(y, m - 1 + off, 1);
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function daysInMonth(ym) {
+        const [y, m] = ym.split('-').map(Number);
+        return new Date(y, m, 0).getDate();
+      }
+
+      function clampDateToMonth(ym, day) {
+        const maxD = daysInMonth(ym);
+        const d = Math.max(1, Math.min(maxD, Number(day) || 1));
+        return `${ym}-${String(d).padStart(2, '0')}`;
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       }
 
       function splitCents(tot, n) {
@@ -1119,7 +1437,29 @@
           monthlyBudgetCap: 0,
           marketRates: { cdi: 13.65, ipca: 4.5, irRate: 0.175 },
           accounts: [], cards: [], people: [], cardPurchases: [], personEvents: [],
-    fixedIncomes: [], bankTransactions: [], investments: [],
+          fixedIncomes: [], bankTransactions: [], investments: [],
+          cashItems: [], receivables: [], cardBillPayments: [],
+        };
+      }
+
+      function normalizeState(raw) {
+        const def = getDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+        return {
+          ...def,
+          ...raw,
+          marketRates: { ...def.marketRates, ...(raw.marketRates || {}) },
+          accounts: Array.isArray(raw.accounts) ? raw.accounts : [],
+          cards: Array.isArray(raw.cards) ? raw.cards : [],
+          people: Array.isArray(raw.people) ? raw.people : [],
+          cardPurchases: Array.isArray(raw.cardPurchases) ? raw.cardPurchases : [],
+          personEvents: Array.isArray(raw.personEvents) ? raw.personEvents : [],
+          fixedIncomes: Array.isArray(raw.fixedIncomes) ? raw.fixedIncomes : [],
+          bankTransactions: Array.isArray(raw.bankTransactions) ? raw.bankTransactions : [],
+          investments: Array.isArray(raw.investments) ? raw.investments : [],
+          cashItems: Array.isArray(raw.cashItems) ? raw.cashItems : [],
+          receivables: Array.isArray(raw.receivables) ? raw.receivables : [],
+          cardBillPayments: Array.isArray(raw.cardBillPayments) ? raw.cardBillPayments : [],
         };
       }
 
@@ -1128,13 +1468,18 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.cards)) return parsed;
+            if (parsed && Array.isArray(parsed.accounts) && Array.isArray(parsed.cards)) return normalizeState(parsed);
           }
         } catch (e) {}
         return getDefaultState();
       }
 
       let state = loadState();
+      let cashFilter = 'all';
+      let cashSelectedDate = null;
+      let cashIncludeInvestments = true;
+      let recvFilter = 'open';
+      let recvSearch = '';
       let integration = null;
       const imported = (group) => (integration?.positions || []).filter((p) => p.category === group);
       const getOwnerId = () => state.people.find((p) => p.isOwner)?.id || state.people[0]?.id || 'p_italo';
@@ -1440,7 +1785,7 @@
 
       function setView(v) {
         currentView = v;
-        ['dashboard', 'cards', 'transactions', 'investments', 'market', 'imports', 'settings'].forEach((id) => {
+        ['dashboard', 'cash', 'receivables', 'cards', 'transactions', 'investments', 'market', 'imports', 'settings'].forEach((id) => {
           const el = document.getElementById(`view-${id}`);
           if (el) el.classList.toggle('hidden', id !== v);
         });
@@ -1452,6 +1797,8 @@
         });
         const titles = {
           dashboard: 'Resumo geral',
+          cash: 'Caixa e calendário',
+          receivables: 'Recebíveis',
           cards: 'Cartões e rateio',
           transactions: 'Extrato e rendas',
           investments: 'Investimentos e projeção',
@@ -1468,6 +1815,522 @@
       function openModal(id) { document.getElementById(id)?.classList.remove('hidden'); }
       function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
 
+      function applyBalanceDelta(accountId, delta) {
+        let acc = state.accounts.find((a) => a.id === accountId)
+          || state.accounts.find((a) => a.includeInCash !== false)
+          || state.accounts[0];
+        if (!acc) {
+          acc = { id: 'acc_caixa', name: 'Caixa principal', balance: 0, color: '#2563eb', includeInCash: true };
+          state.accounts.push(acc);
+        }
+        acc.balance = Math.round(((Number(acc.balance) || 0) + (Number(delta) || 0)) * 100) / 100;
+        return acc;
+      }
+
+      function getOpenReceivablesTotal() {
+        return state.receivables
+          .filter((r) => r.status !== 'paid')
+          .reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+      }
+
+      function getMonthCashEvents(mKey) {
+        const events = [];
+        const mRows = getMonthInstallments(mKey);
+
+        for (const item of state.cashItems) {
+          const baseMonth = (item.dueDate || '').slice(0, 7);
+          let evDate = null;
+          if (item.recurring === 'monthly') {
+            if (!baseMonth || baseMonth <= mKey) {
+              const day = Number((item.dueDate || '2026-01-01').slice(8, 10)) || 1;
+              evDate = clampDateToMonth(mKey, day);
+            }
+          } else if (baseMonth === mKey) {
+            evDate = item.dueDate;
+          }
+          if (!evDate) continue;
+          const settled = Boolean(item.settledMonths && item.settledMonths[mKey]);
+          events.push({
+            key: `ci_${item.id}`,
+            sourceType: 'cashItem',
+            sourceId: item.id,
+            date: evDate,
+            kind: item.kind === 'income' ? 'income' : 'expense',
+            title: item.title,
+            subtitle: [item.category || 'Outros', item.recurring === 'monthly' ? 'Mensal' : 'Avulso', item.accountId ? getAccount(item.accountId).name : 'Caixa'].join(' · '),
+            amount: Number(item.amount) || 0,
+            settled,
+            accountId: item.accountId || null,
+            note: item.note || '',
+          });
+        }
+
+        for (const fi of state.fixedIncomes) {
+          const evDate = clampDateToMonth(mKey, fi.payDay || 5);
+          const settled = Boolean(fi.receivedMonths && fi.receivedMonths[mKey]);
+          events.push({
+            key: `fi_${fi.id}`,
+            sourceType: 'fixedIncome',
+            sourceId: fi.id,
+            date: evDate,
+            kind: 'income',
+            title: fi.title,
+            subtitle: `Renda fixa · Dia ${fi.payDay} · ${getAccount(fi.accountId).name}`,
+            amount: Number(fi.amount) || 0,
+            settled,
+            accountId: fi.accountId || null,
+            note: '',
+          });
+        }
+
+        for (const c of allCards()) {
+          const bill = mRows.filter((r) => r.cardId === c.id).reduce((s, r) => s + r.fullCents, 0) / 100;
+          const payment = state.cardBillPayments.find((p) => p.cardId === c.id && p.month === mKey);
+          if (bill <= 0 && !payment) continue;
+          events.push({
+            key: `cb_${c.id}_${mKey}`,
+            sourceType: 'cardBill',
+            sourceId: c.id,
+            date: clampDateToMonth(mKey, c.dueDay || 10),
+            kind: 'expense',
+            title: `Fatura ${c.name}`,
+            subtitle: `Cartão •••• ${c.last4} · Vence dia ${c.dueDay || 10}`,
+            amount: payment ? (Number(payment.paidAmount) || bill) : bill,
+            settled: Boolean(payment),
+            accountId: payment?.accountId || null,
+            note: '',
+          });
+        }
+
+        for (const r of state.receivables) {
+          if (!r.expectedDate || !r.expectedDate.startsWith(mKey)) continue;
+          const total = Number(r.amount) || 0;
+          const rec = Number(r.receivedAmount) || 0;
+          const rem = Math.max(0, Math.round((total - rec) * 100) / 100);
+          const settled = r.status === 'paid' || rem <= 0.004;
+          events.push({
+            key: `rv_${r.id}`,
+            sourceType: 'receivable',
+            sourceId: r.id,
+            date: r.expectedDate,
+            kind: 'income',
+            title: `${r.debtorName} · ${r.description}`,
+            subtitle: `Recebível (${r.kind || 'Empréstimo'})${rec > 0 && !settled ? ` · Parcial ${fmtBRL(rec)}/${fmtBRL(total)}` : ''}`,
+            amount: settled ? (rec || total) : rem,
+            settled,
+            accountId: r.accountId || null,
+            note: r.note || '',
+          });
+        }
+
+        return events.sort((a, b) => a.date.localeCompare(b.date) || Number(a.settled) - Number(b.settled) || (a.kind === 'income' ? -1 : 1));
+      }
+
+      function toggleCashItem(id, mKey) {
+        const item = state.cashItems.find((x) => x.id === id);
+        if (!item) return;
+        item.settledMonths = item.settledMonths || {};
+        const wasSettled = Boolean(item.settledMonths[mKey]);
+        const amt = Number(item.amount) || 0;
+        const delta = (item.kind === 'income' ? 1 : -1) * amt * (wasSettled ? -1 : 1);
+        const acc = applyBalanceDelta(item.accountId, delta);
+        if (!item.accountId) item.accountId = acc.id;
+        if (wasSettled) delete item.settledMonths[mKey];
+        else item.settledMonths[mKey] = true;
+        saveState();
+        populateSelects();
+        renderAll();
+        if (wasSettled) {
+          showToast(`Desmarcado · saldo de ${acc.name} revertido.`);
+        } else {
+          showToast(item.kind === 'income'
+            ? `+${fmtBRL(amt)} entrou no caixa (${acc.name}).`
+            : `-${fmtBRL(amt)} pago e debitado de ${acc.name}.`);
+        }
+      }
+
+      function toggleFixedIncome(id, mKey) {
+        const fi = state.fixedIncomes.find((x) => x.id === id);
+        if (!fi) return;
+        fi.receivedMonths = fi.receivedMonths || {};
+        const wasReceived = Boolean(fi.receivedMonths[mKey]);
+        const amt = Number(fi.amount) || 0;
+        const acc = applyBalanceDelta(fi.accountId, wasReceived ? -amt : amt);
+        if (!fi.accountId) fi.accountId = acc.id;
+        fi.receivedMonths[mKey] = !wasReceived;
+        saveState();
+        populateSelects();
+        renderAll();
+        showToast(wasReceived
+          ? `Renda fixa desmarcada · saldo de ${acc.name} revertido.`
+          : `+${fmtBRL(amt)} recebido em ${acc.name}.`);
+      }
+
+      function toggleCardBillPayment(cardId, mKey) {
+        const idx = state.cardBillPayments.findIndex((p) => p.cardId === cardId && p.month === mKey);
+        if (idx >= 0) {
+          const prev = state.cardBillPayments[idx];
+          const acc = applyBalanceDelta(prev.accountId, Number(prev.paidAmount) || 0);
+          state.cardBillPayments.splice(idx, 1);
+          saveState();
+          populateSelects();
+          renderAll();
+          showToast(`Pagamento da fatura desmarcado · ${fmtBRL(prev.paidAmount)} estornado em ${acc.name}.`);
+          return;
+        }
+        const bill = getMonthInstallments(mKey)
+          .filter((r) => r.cardId === cardId)
+          .reduce((s, r) => s + r.fullCents, 0) / 100;
+        const acc = applyBalanceDelta(null, -bill);
+        state.cardBillPayments.push({
+          cardId,
+          month: mKey,
+          paidAmount: bill,
+          accountId: acc.id,
+          paidAt: todayIso(),
+        });
+        saveState();
+        populateSelects();
+        renderAll();
+        showToast(`Fatura paga · -${fmtBRL(bill)} debitado de ${acc.name}.`);
+      }
+
+      function toggleReceivableFull(id) {
+        const r = state.receivables.find((x) => x.id === id);
+        if (!r) return;
+        const total = Number(r.amount) || 0;
+        const rec = Number(r.receivedAmount) || 0;
+        if (r.status === 'paid') {
+          const acc = applyBalanceDelta(r.accountId, -rec);
+          r.receivedAmount = 0;
+          r.status = 'open';
+          r.paidAt = null;
+          saveState();
+          populateSelects();
+          renderAll();
+          showToast(`Recebível reaberto · ${fmtBRL(rec)} estornado de ${acc.name}.`);
+          return;
+        }
+        const rem = Math.max(0, Math.round((total - rec) * 100) / 100);
+        const acc = applyBalanceDelta(r.accountId, rem);
+        if (!r.accountId) r.accountId = acc.id;
+        r.receivedAmount = total;
+        r.status = 'paid';
+        r.paidAt = todayIso();
+        saveState();
+        populateSelects();
+        renderAll();
+        showToast(`Recebido de ${r.debtorName} · +${fmtBRL(rem)} somado em ${acc.name}.`);
+      }
+
+      function openCashItemModal(kind = 'income', editId = null, prefillDate = null) {
+        populateSelects();
+        document.getElementById('form-cash-item').reset();
+        const editInput = document.getElementById('ci-edit-id');
+        const titleEl = document.getElementById('modal-cash-item-title');
+        const submitBtn = document.getElementById('ci-submit-btn');
+        const existing = editId ? state.cashItems.find((x) => x.id === editId) : null;
+        if (existing) {
+          editInput.value = existing.id;
+          titleEl.textContent = 'Editar lançamento programado';
+          submitBtn.textContent = 'Salvar alterações';
+          document.getElementById('ci-kind').value = existing.kind;
+          document.getElementById('ci-amount').value = (Number(existing.amount) || 0).toFixed(2);
+          document.getElementById('ci-title').value = existing.title;
+          document.getElementById('ci-date').value = existing.dueDate;
+          document.getElementById('ci-recurring').value = existing.recurring || 'once';
+          document.getElementById('ci-cat').value = CASH_CATEGORIES.includes(existing.category) ? existing.category : 'Outros';
+          document.getElementById('ci-acc').value = existing.accountId || '';
+          document.getElementById('ci-note').value = existing.note || '';
+        } else {
+          editInput.value = '';
+          titleEl.textContent = kind === 'income' ? 'Agendar recebimento no caixa' : 'Agendar dívida ou fatura';
+          submitBtn.textContent = 'Salvar no calendário';
+          document.getElementById('ci-kind').value = kind;
+          document.getElementById('ci-date').value = prefillDate || cashSelectedDate || `${getMonth()}-10`;
+          document.getElementById('ci-recurring').value = 'once';
+          document.getElementById('ci-cat').value = kind === 'income' ? 'Salário' : 'Fatura de cartão';
+        }
+        openModal('modal-cash-item');
+      }
+
+      function openCashBalanceModal() {
+        const sel = document.getElementById('cb-account');
+        const nameWrap = document.getElementById('cb-new-name-wrap');
+        const nameInput = document.getElementById('cb-new-name');
+        const amtInput = document.getElementById('cb-amount');
+        const manualAccs = state.accounts;
+        const opts = [
+          ...manualAccs.map((a) => `<option value="${esc(a.id)}">${esc(a.name)} (atual: ${fmtBRL(a.balance)})</option>`),
+          '<option value="__new__">+ Criar nova conta / carteira</option>',
+        ];
+        sel.innerHTML = opts.join('');
+        const syncFields = () => {
+          const isNew = sel.value === '__new__';
+          nameWrap.classList.toggle('hidden', !isNew);
+          nameInput.required = isNew;
+          if (isNew) {
+            nameInput.value = manualAccs.length ? '' : 'Caixa principal';
+            amtInput.value = '';
+          } else {
+            const acc = manualAccs.find((a) => a.id === sel.value);
+            amtInput.value = acc ? (Number(acc.balance) || 0).toFixed(2) : '0.00';
+          }
+        };
+        sel.value = manualAccs.length ? manualAccs[0].id : '__new__';
+        sel.onchange = syncFields;
+        syncFields();
+        openModal('modal-cash-balance');
+      }
+
+      function openReceivableModal(editId = null) {
+        populateSelects();
+        document.getElementById('form-receivable').reset();
+        const editInput = document.getElementById('recv-edit-id');
+        const titleEl = document.getElementById('modal-recv-title');
+        const submitBtn = document.getElementById('recv-submit-btn');
+        const existing = editId ? state.receivables.find((x) => x.id === editId) : null;
+        if (existing) {
+          editInput.value = existing.id;
+          titleEl.textContent = 'Editar recebível';
+          submitBtn.textContent = 'Salvar alterações';
+          document.getElementById('recv-debtor').value = existing.debtorName;
+          document.getElementById('recv-kind').value = existing.kind || 'Empréstimo';
+          document.getElementById('recv-desc').value = existing.description;
+          document.getElementById('recv-amount').value = (Number(existing.amount) || 0).toFixed(2);
+          document.getElementById('recv-date').value = existing.expectedDate;
+          document.getElementById('recv-acc').value = existing.accountId || '';
+          document.getElementById('recv-note').value = existing.note || '';
+        } else {
+          editInput.value = '';
+          titleEl.textContent = 'Novo recebível';
+          submitBtn.textContent = 'Salvar recebível';
+          document.getElementById('recv-date').value = `${getMonth()}-15`;
+        }
+        openModal('modal-receivable');
+      }
+
+      function openRecvPartialModal(id) {
+        const r = state.receivables.find((x) => x.id === id);
+        if (!r) return;
+        populateSelects();
+        const rem = Math.max(0, Math.round(((Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)) * 100) / 100);
+        document.getElementById('recv-partial-id').value = r.id;
+        document.getElementById('recv-partial-sub').textContent = `${r.debtorName} · ${r.description} · Falta ${fmtBRL(rem)}`;
+        document.getElementById('recv-partial-amount').value = rem.toFixed(2);
+        document.getElementById('recv-partial-amount').max = rem.toFixed(2);
+        document.getElementById('recv-partial-acc').value = r.accountId || '';
+        openModal('modal-recv-partial');
+      }
+
+      function renderCashView() {
+        const mKey = getMonth();
+        if (cashSelectedDate && !cashSelectedDate.startsWith(mKey)) cashSelectedDate = null;
+
+        const accountsCash = cashAccounts().reduce((s, a) => s + a.balance, 0);
+        const totalInv = portfolio().reduce((s, i) => s + i.gross, 0);
+        const currentCash = cashIncludeInvestments ? (accountsCash + totalInv) : accountsCash;
+
+        const events = getMonthCashEvents(mKey);
+        const pendingIn = events.filter((e) => e.kind === 'income' && !e.settled).reduce((s, e) => s + e.amount, 0);
+        const doneIn = events.filter((e) => e.kind === 'income' && e.settled).reduce((s, e) => s + e.amount, 0);
+        const pendingOut = events.filter((e) => e.kind === 'expense' && !e.settled).reduce((s, e) => s + e.amount, 0);
+        const doneOut = events.filter((e) => e.kind === 'expense' && e.settled).reduce((s, e) => s + e.amount, 0);
+        const projected = currentCash + pendingIn - pendingOut;
+
+        const incInvCb = document.getElementById('cash-include-inv');
+        if (incInvCb) incInvCb.checked = cashIncludeInvestments;
+
+        document.getElementById('cash-kpi-current').textContent = fmtBRL(currentCash);
+        document.getElementById('cash-kpi-current-sub').textContent = `Contas: ${fmtBRL(accountsCash)} · Investimentos: ${fmtBRL(totalInv)}`;
+        document.getElementById('cash-kpi-in').textContent = fmtBRL(pendingIn);
+        document.getElementById('cash-kpi-in-sub').textContent = `Já recebido no mês: ${fmtBRL(doneIn)}`;
+        document.getElementById('cash-kpi-out').textContent = fmtBRL(pendingOut);
+        document.getElementById('cash-kpi-out-sub').textContent = `Já pago no mês: ${fmtBRL(doneOut)}`;
+        const projEl = document.getElementById('cash-kpi-proj');
+        projEl.textContent = fmtBRL(projected);
+        projEl.className = `text-xl font-extrabold tabular-nums ${projected < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'}`;
+
+        // Render Calendar
+        document.getElementById('cash-cal-title').textContent = `Calendário · ${monthLabel(mKey)}`;
+        const [year, month] = mKey.split('-').map(Number);
+        const firstDow = new Date(year, month - 1, 1).getDay();
+        const totalDays = daysInMonth(mKey);
+        const today = todayIso();
+
+        const byDate = new Map();
+        for (const ev of events) {
+          if (!byDate.has(ev.date)) byDate.set(ev.date, { inSum: 0, outSum: 0, pending: 0, total: 0 });
+          const bucket = byDate.get(ev.date);
+          if (ev.kind === 'income') bucket.inSum += ev.amount;
+          else bucket.outSum += ev.amount;
+          if (!ev.settled) bucket.pending++;
+          bucket.total++;
+        }
+
+        const cells = [];
+        for (let i = 0; i < firstDow; i++) cells.push('<div class="cash-cal-cell is-empty"></div>');
+        for (let d = 1; d <= totalDays; d++) {
+          const iso = `${mKey}-${String(d).padStart(2, '0')}`;
+          const info = byDate.get(iso);
+          const isSel = cashSelectedDate === iso;
+          const isToday = iso === today;
+          const compactBRL = (v) => v >= 1000 ? `${(v / 1000).toFixed(1).replace('.0', '')}k` : String(Math.round(v));
+          cells.push(`
+            <button type="button" data-cash-day="${iso}" class="cash-cal-cell ${isSel ? 'is-selected' : ''} ${isToday ? 'is-today' : ''}">
+              <div class="flex items-center justify-between w-full">
+                <span class="cash-cal-num">${d}</span>
+                ${info ? `<span class="w-1.5 h-1.5 rounded-full ${info.pending === 0 ? 'bg-emerald-500' : 'bg-blue-500'}"></span>` : ''}
+              </div>
+              <div class="cash-cal-tags">
+                ${info && info.inSum > 0 ? `<span class="cash-cal-in">+${compactBRL(info.inSum)}</span>` : ''}
+                ${info && info.outSum > 0 ? `<span class="cash-cal-out">-${compactBRL(info.outSum)}</span>` : ''}
+              </div>
+            </button>
+          `);
+        }
+        document.getElementById('cash-calendar').innerHTML = cells.join('');
+
+        const clearBtn = document.getElementById('cash-cal-clear-day');
+        const addDayBtn = document.getElementById('cash-add-selected-day');
+        clearBtn.classList.toggle('hidden', !cashSelectedDate);
+        addDayBtn.classList.toggle('hidden', !cashSelectedDate);
+        document.getElementById('cash-list-title').textContent = cashSelectedDate
+          ? `Lançamentos de ${fmtDate(cashSelectedDate)}/${cashSelectedDate.slice(0, 4)}`
+          : `Programação de ${monthLabel(mKey)}`;
+
+        // Filter schedule list
+        const visible = events.filter((ev) => {
+          if (cashSelectedDate && ev.date !== cashSelectedDate) return false;
+          if (cashFilter === 'pending') return !ev.settled;
+          if (cashFilter === 'income') return ev.kind === 'income';
+          if (cashFilter === 'expense') return ev.kind === 'expense';
+          if (cashFilter === 'settled') return ev.settled;
+          return true;
+        });
+
+        const listEl = document.getElementById('cash-schedule-list');
+        listEl.innerHTML = visible.length
+          ? visible.map((ev) => {
+              const badge = ev.sourceType === 'cardBill'
+                ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">Fatura</span>'
+                : ev.sourceType === 'receivable'
+                  ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">Recebível</span>'
+                  : ev.sourceType === 'fixedIncome'
+                    ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Renda fixa</span>'
+                    : '';
+              return `
+                <div class="py-3 flex items-center justify-between gap-3 ${ev.settled ? 'opacity-65' : ''}">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <button type="button"
+                      data-cash-check-type="${esc(ev.sourceType)}"
+                      data-cash-check-id="${esc(ev.sourceId)}"
+                      title="${ev.settled ? 'Desmarcar e reverter saldo' : (ev.kind === 'income' ? 'Marcar recebido e somar no caixa' : 'Marcar pago e debitar do caixa')}"
+                      class="cash-check-btn ${ev.settled ? 'is-checked' : ''}">✓</button>
+                    <div class="min-w-0">
+                      <div class="flex items-center flex-wrap gap-1.5">
+                        <p class="text-xs font-bold truncate ${ev.settled ? 'line-through' : ''}">${esc(ev.title)}</p>
+                        ${badge}
+                      </div>
+                      <p class="text-[11px] text-zinc-400 truncate">${fmtDate(ev.date)} · ${esc(ev.subtitle)}${ev.note ? ' · ' + esc(ev.note) : ''}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <div class="text-right">
+                      <p class="text-xs font-extrabold tabular-nums ${ev.kind === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${ev.kind === 'income' ? '+' : '-'}${fmtBRL(ev.amount)}</p>
+                      <p class="text-[10px] text-zinc-400">${ev.settled ? (ev.kind === 'income' ? 'Recebido' : 'Pago') : 'Pendente'}</p>
+                    </div>
+                    ${ev.sourceType === 'cashItem' ? `
+                      <button type="button" data-edit-cash-item="${esc(ev.sourceId)}" title="Editar" class="p-1 text-zinc-400 hover:text-blue-500"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      <button type="button" data-del-cash-item="${esc(ev.sourceId)}" title="Excluir" class="p-1 text-zinc-400 hover:text-rose-500"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `<div class="py-8 text-center space-y-2">
+               <p class="text-xs text-zinc-400">${cashSelectedDate ? 'Nenhum lançamento agendado para este dia.' : 'Nenhum lançamento programado para este mês.'}</p>
+               <p class="text-[11px] text-zinc-400">Use os botões acima para agendar recebimentos, dívidas ou faturas e dar check quando cair na conta.</p>
+             </div>`;
+      }
+
+      function renderReceivablesView() {
+        const mKey = getMonth();
+        const today = todayIso();
+        const all = state.receivables;
+        const openItems = all.filter((r) => r.status !== 'paid');
+        const openTotal = openItems.reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+        const monthItems = openItems.filter((r) => (r.expectedDate || '').startsWith(mKey));
+        const monthTotal = monthItems.reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+        const paidTotal = all.reduce((s, r) => s + (Number(r.receivedAmount) || 0), 0);
+        const overdueItems = openItems.filter((r) => r.expectedDate && r.expectedDate < today);
+        const overdueTotal = overdueItems.reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+
+        document.getElementById('recv-kpi-open').textContent = fmtBRL(openTotal);
+        document.getElementById('recv-kpi-open-sub').textContent = `${openItems.length} recebível(is) em aberto`;
+        document.getElementById('recv-kpi-month').textContent = fmtBRL(monthTotal);
+        document.getElementById('recv-kpi-month-sub').textContent = `${monthItems.length} previsto(s) para ${monthLabel(mKey)}`;
+        document.getElementById('recv-kpi-paid').textContent = fmtBRL(paidTotal);
+        document.getElementById('recv-kpi-overdue').textContent = fmtBRL(overdueTotal);
+        document.getElementById('recv-kpi-overdue-sub').textContent = `${overdueItems.length} vencido(s)`;
+
+        const q = recvSearch.trim().toLowerCase();
+        const filtered = all.filter((r) => {
+          const isPaid = r.status === 'paid';
+          const isOverdue = !isPaid && r.expectedDate && r.expectedDate < today;
+          if (recvFilter === 'open' && isPaid) return false;
+          if (recvFilter === 'paid' && !isPaid) return false;
+          if (recvFilter === 'overdue' && !isOverdue) return false;
+          if (q) {
+            const hay = `${r.debtorName} ${r.description} ${r.kind} ${r.note || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => Number(a.status === 'paid') - Number(b.status === 'paid') || (a.expectedDate || '').localeCompare(b.expectedDate || ''));
+
+        document.getElementById('recv-list').innerHTML = filtered.length
+          ? filtered.map((r) => {
+              const total = Number(r.amount) || 0;
+              const rec = Number(r.receivedAmount) || 0;
+              const rem = Math.max(0, Math.round((total - rec) * 100) / 100);
+              const pct = total > 0 ? Math.min(100, Math.round((rec / total) * 100)) : 0;
+              const isPaid = r.status === 'paid';
+              const isOverdue = !isPaid && r.expectedDate && r.expectedDate < today;
+              const accName = r.accountId ? getAccount(r.accountId).name : 'Caixa principal';
+              return `
+                <div class="py-3.5 space-y-2 ${isPaid ? 'opacity-70' : ''}">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <button type="button" data-recv-check="${esc(r.id)}" title="${isPaid ? 'Reabrir e estornar do caixa' : 'Dar check (recebido total) e somar no caixa'}" class="cash-check-btn ${isPaid ? 'is-checked' : ''}">✓</button>
+                      <div class="min-w-0">
+                        <div class="flex items-center flex-wrap gap-1.5">
+                          <span class="text-xs font-bold">${esc(r.debtorName)}</span>
+                          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">${esc(r.kind || 'Empréstimo')}</span>
+                          ${isOverdue ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400">Atrasado</span>' : ''}
+                          ${isPaid ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Quitado</span>' : ''}
+                        </div>
+                        <p class="text-xs text-zinc-600 dark:text-zinc-300 mt-0.5">${esc(r.description)}</p>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">Previsto: ${fmtDate(r.expectedDate)}/${(r.expectedDate || '').slice(0, 4)} · Destino: ${esc(accName)}${r.note ? ' · ' + esc(r.note) : ''}</p>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <p class="text-sm font-extrabold tabular-nums ${isPaid ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${isPaid ? fmtBRL(total) : fmtBRL(rem)}</p>
+                      <p class="text-[10px] text-zinc-400 tabular-nums">${isPaid ? 'Total recebido' : `Recebido ${fmtBRL(rec)} de ${fmtBRL(total)}`}</p>
+                    </div>
+                  </div>
+                  ${rec > 0 && !isPaid ? `<div class="recv-bar"><span style="width:${pct}%"></span></div>` : ''}
+                  <div class="flex flex-wrap items-center justify-end gap-1.5 pt-0.5">
+                    ${!isPaid ? `<button type="button" data-recv-partial="${esc(r.id)}" class="bill-mini-btn">Receber parcial</button>` : ''}
+                    ${!isPaid ? `<button type="button" data-recv-copy="${esc(r.id)}" class="bill-mini-btn">Copiar cobrança</button>` : ''}
+                    <button type="button" data-recv-edit="${esc(r.id)}" class="bill-mini-btn">Editar</button>
+                    <button type="button" data-recv-del="${esc(r.id)}" class="bill-mini-btn text-rose-500">Excluir</button>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<p class="py-8 text-xs text-zinc-400 text-center">Nenhum recebível encontrado neste filtro. Clique em "Novo recebível" para cadastrar empréstimos ou valores a receber.</p>';
+      }
+
       function renderSidebarAndRightPanel() {
         const mKey = getMonth();
         const mRows = getMonthInstallments(mKey);
@@ -1480,6 +2343,15 @@
         const cap = Number(state.monthlyBudgetCap) || 0;
         const capPct = cap ? Math.min(100, Math.round((ownTotal / cap) * 100)) : 0;
 
+        const monthCashEvents = getMonthCashEvents(mKey);
+        const pendingCashCnt = monthCashEvents.filter((e) => !e.settled).length;
+        const openRecvCnt = state.receivables.filter((r) => r.status !== 'paid').length;
+        const openExtraRecv = getOpenReceivablesTotal();
+
+        const sideCashEl = document.getElementById('side-cnt-cash');
+        if (sideCashEl) sideCashEl.textContent = String(pendingCashCnt);
+        const sideRecvEl = document.getElementById('side-cnt-recv');
+        if (sideRecvEl) sideRecvEl.textContent = String(openRecvCnt);
         document.getElementById('side-cnt-cards').textContent = String(mRows.length);
         document.getElementById('side-cnt-inv').textContent = String(portfolio().length);
 
@@ -1504,36 +2376,35 @@
         document.getElementById('right-cap-bar').style.width = `${capPct}%`;
         document.getElementById('right-cap-detail').textContent = cap ? `${fmtBRL(ownTotal)} de ${fmtBRL(cap)}` : "Teto ainda não definido";
 
-        const upcoming = [
-          ...allCards().map((c) => {
-            const bill = mRows.filter((r) => r.cardId === c.id).reduce((s, r) => s + r.fullCents, 0);
-            return { title: `Fatura ${c.name}`, sub: `Vence dia ${c.dueDay} · Final ${c.last4}`, val: fmtCents(bill), color: 'bg-blue-500' };
-          }),
-          ...state.fixedIncomes.map((fi) => ({
-            title: fi.title,
-            sub: `Previsto dia ${fi.payDay}`,
-            val: `+${fmtBRL(fi.amount)}`,
-            color: 'bg-emerald-500',
-          })),
-        ].slice(0, 5);
+        const upcoming = monthCashEvents
+          .filter((e) => !e.settled)
+          .slice(0, 5)
+          .map((e) => ({
+            title: e.title,
+            sub: `${fmtDate(e.date)} · ${e.subtitle}`,
+            val: `${e.kind === 'income' ? '+' : '-'}${fmtBRL(e.amount)}`,
+            color: e.kind === 'income' ? 'bg-emerald-500' : 'bg-rose-500',
+          }));
 
-        document.getElementById('right-upcoming-list').innerHTML = upcoming.map((u) => `
-          <div class="p-2.5 rounded-xl border hairline flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-2 h-2 rounded-full ${u.color} shrink-0"></span>
-              <div class="min-w-0">
-                <p class="text-xs font-semibold truncate">${esc(u.title)}</p>
-                <p class="text-[10px] text-zinc-400 truncate">${esc(u.sub)}</p>
+        document.getElementById('right-upcoming-list').innerHTML = upcoming.length
+          ? upcoming.map((u) => `
+              <div class="p-2.5 rounded-xl border hairline flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full ${u.color} shrink-0"></span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold truncate">${esc(u.title)}</p>
+                    <p class="text-[10px] text-zinc-400 truncate">${esc(u.sub)}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold tabular-nums shrink-0">${esc(u.val)}</span>
               </div>
-            </div>
-            <span class="text-[11px] font-bold tabular-nums shrink-0">${esc(u.val)}</span>
-          </div>
-        `).join('');
+            `).join('')
+          : '<p class="text-[11px] text-zinc-400">Nenhum vencimento pendente neste mês.</p>';
 
         document.getElementById('right-recap-text').textContent =
-          openCnt > 0
-            ? `${openCnt} pessoa(s) com saldo em aberto neste mês, somando ${fmtCents(totalRecv)} a receber.`
-            : 'Todos os rateios de terceiros estão quitados neste mês.';
+          (openCnt > 0 || openExtraRecv > 0)
+            ? `Rateio cartão: ${fmtCents(totalRecv)} · Recebíveis extras: ${fmtBRL(openExtraRecv)}.`
+            : 'Todos os rateios e recebíveis estão quitados.';
       }
 
       function renderDashboard() {
@@ -1547,17 +2418,18 @@
         const ownCard = mRows.reduce((s, r) => s + (r.splits.find((x) => x.personId === ownerId)?.cents || 0), 0);
         const thirdCard = fullBill - ownCard;
         const others = state.people.filter((p) => !p.isOwner);
-        const totalRecv = others.reduce((s, p) => s + Math.max(0, computePersonLedger(p.id, mKey).remaining), 0);
+        const totalCardRecv = others.reduce((s, p) => s + Math.max(0, computePersonLedger(p.id, mKey).remaining), 0);
+        const openExtraRecv = getOpenReceivablesTotal();
         const bankExp = state.bankTransactions.filter((t) => t.type === 'expense' && t.date.startsWith(mKey)).reduce((s, t) => s + t.amount, 0);
         const bankInc = state.bankTransactions.filter((t) => t.type === 'income' && t.date.startsWith(mKey)).reduce((s, t) => s + t.amount, 0);
         const totalInv = portfolio().reduce((s, i) => s + i.gross, 0);
 
         document.getElementById('kpi-cash').textContent = fmtBRL(cash);
-        document.getElementById('kpi-cash-sub').textContent = `${activeCash.length} de ${totalAccs} conta(s) no saldo · +${fmtBRL(bankInc)} entradas no mês`;
+        document.getElementById('kpi-cash-sub').textContent = `${activeCash.length} de ${totalAccs} conta(s) · Com invest.: ${fmtBRL(cash + totalInv)}`;
         document.getElementById('kpi-bill').textContent = fmtCents(fullBill);
         document.getElementById('kpi-bill-sub').textContent = `Somente ${monthLabel(mKey)} · Seu: ${fmtCents(ownCard)} · Terceiros: ${fmtCents(thirdCard)}`;
-        document.getElementById('kpi-recv').textContent = fmtCents(totalRecv);
-        document.getElementById('kpi-recv-sub').textContent = `${others.length} pessoas acompanhadas`;
+        document.getElementById('kpi-recv').textContent = fmtBRL(totalCardRecv / 100 + openExtraRecv);
+        document.getElementById('kpi-recv-sub').textContent = `Cartão: ${fmtCents(totalCardRecv)} · Recebíveis: ${fmtBRL(openExtraRecv)}`;
 
         document.getElementById('dash-open-items').textContent = `${mRows.length + state.bankTransactions.filter((t) => t.date.startsWith(mKey)).length} lançamentos`;
 
@@ -2126,10 +2998,29 @@
         if (impPdfMonth && !impPdfMonth.value) impPdfMonth.value = getMonth();
         document.getElementById('cp-cat').innerHTML = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
         document.getElementById('btx-cat').innerHTML = CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        document.getElementById('btx-acc').innerHTML = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
-        document.getElementById('sal-acc').innerHTML = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
-        document.getElementById('set-account').innerHTML = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+        const accOpts = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+        document.getElementById('btx-acc').innerHTML = accOpts;
+        document.getElementById('sal-acc').innerHTML = accOpts;
+        document.getElementById('set-account').innerHTML = accOpts;
         document.getElementById('set-person').innerHTML = state.people.filter((p) => !p.isOwner).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+
+        const ciCat = document.getElementById('ci-cat');
+        if (ciCat) ciCat.innerHTML = CASH_CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+        const accWithAuto = `<option value="">Conta padrão (Caixa principal)</option>${accOpts}`;
+        const ciAcc = document.getElementById('ci-acc');
+        if (ciAcc) ciAcc.innerHTML = accWithAuto;
+        const recvAcc = document.getElementById('recv-acc');
+        if (recvAcc) recvAcc.innerHTML = accWithAuto;
+        const recvPartAcc = document.getElementById('recv-partial-acc');
+        if (recvPartAcc) recvPartAcc.innerHTML = accWithAuto;
+        const recvDatalist = document.getElementById('recv-people-datalist');
+        if (recvDatalist) {
+          const names = new Set([
+            ...state.people.filter((p) => !p.isOwner).map((p) => p.name),
+            ...state.receivables.map((r) => r.debtorName).filter(Boolean),
+          ]);
+          recvDatalist.innerHTML = Array.from(names).map((n) => `<option value="${esc(n)}"></option>`).join('');
+        }
       }
 
       function addSplitRow(defaultPersonId = getOwnerId(), defaultVal = '') {
@@ -2195,6 +3086,8 @@
         applyTheme();
         renderSidebarAndRightPanel();
         if (currentView === 'dashboard') renderDashboard();
+        if (currentView === 'cash') renderCashView();
+        if (currentView === 'receivables') renderReceivablesView();
         if (currentView === 'cards') renderCardsView();
         if (currentView === 'transactions') renderTransactionsView();
         if (currentView === 'investments') renderInvestmentsView();
@@ -3414,12 +4307,103 @@
 
         const togFi = e.target.closest('[data-toggle-fi]');
         if (togFi) {
-          const fi = state.fixedIncomes.find((x) => x.id === togFi.dataset.toggleFi);
-          if (fi) {
-            const mk = getMonth();
-            fi.receivedMonths = fi.receivedMonths || {};
-            fi.receivedMonths[mk] = !fi.receivedMonths[mk];
-            saveState(); renderAll();
+          toggleFixedIncome(togFi.dataset.toggleFi, getMonth());
+          return;
+        }
+
+        const cashDay = e.target.closest('[data-cash-day]');
+        if (cashDay) {
+          const d = cashDay.dataset.cashDay;
+          cashSelectedDate = cashSelectedDate === d ? null : d;
+          renderCashView();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const cashFlt = e.target.closest('[data-cash-filter]');
+        if (cashFlt) {
+          cashFilter = cashFlt.dataset.cashFilter;
+          document.querySelectorAll('.cash-filter-btn').forEach((b) => {
+            const active = b.dataset.cashFilter === cashFilter;
+            b.className = active
+              ? 'cash-filter-btn px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold'
+              : 'cash-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium';
+          });
+          renderCashView();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        const cashChk = e.target.closest('[data-cash-check-type]');
+        if (cashChk) {
+          const type = cashChk.dataset.cashCheckType;
+          const id = cashChk.dataset.cashCheckId;
+          const mk = getMonth();
+          if (type === 'cashItem') toggleCashItem(id, mk);
+          else if (type === 'fixedIncome') toggleFixedIncome(id, mk);
+          else if (type === 'cardBill') toggleCardBillPayment(id, mk);
+          else if (type === 'receivable') toggleReceivableFull(id);
+          return;
+        }
+
+        const editCi = e.target.closest('[data-edit-cash-item]');
+        if (editCi) {
+          openCashItemModal('income', editCi.dataset.editCashItem);
+          return;
+        }
+
+        const delCi = e.target.closest('[data-del-cash-item]');
+        if (delCi) {
+          state.cashItems = state.cashItems.filter((x) => x.id !== delCi.dataset.delCashItem);
+          saveState(); renderAll(); showToast('Lançamento removido do calendário.');
+          return;
+        }
+
+        const recvFlt = e.target.closest('[data-recv-filter]');
+        if (recvFlt) {
+          recvFilter = recvFlt.dataset.recvFilter;
+          document.querySelectorAll('.recv-filter-btn').forEach((b) => {
+            const active = b.dataset.recvFilter === recvFilter;
+            b.className = active
+              ? 'recv-filter-btn px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-semibold'
+              : 'recv-filter-btn px-2.5 py-1 rounded-lg border hairline font-medium';
+          });
+          renderReceivablesView();
+          return;
+        }
+
+        const recvChk = e.target.closest('[data-recv-check]');
+        if (recvChk) {
+          toggleReceivableFull(recvChk.dataset.recvCheck);
+          return;
+        }
+
+        const recvPart = e.target.closest('[data-recv-partial]');
+        if (recvPart) {
+          openRecvPartialModal(recvPart.dataset.recvPartial);
+          return;
+        }
+
+        const recvEdit = e.target.closest('[data-recv-edit]');
+        if (recvEdit) {
+          openReceivableModal(recvEdit.dataset.recvEdit);
+          return;
+        }
+
+        const recvDel = e.target.closest('[data-recv-del]');
+        if (recvDel) {
+          state.receivables = state.receivables.filter((x) => x.id !== recvDel.dataset.recvDel);
+          saveState(); renderAll(); showToast('Recebível removido.');
+          return;
+        }
+
+        const recvCopy = e.target.closest('[data-recv-copy]');
+        if (recvCopy) {
+          const r = state.receivables.find((x) => x.id === recvCopy.dataset.recvCopy);
+          if (r) {
+            const rem = Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0));
+            const dt = r.expectedDate ? `${fmtDate(r.expectedDate)}/${r.expectedDate.slice(0, 4)}` : '';
+            copyText(`Oi ${r.debtorName}! Passando para lembrar do valor de ${fmtBRL(rem)} referente a "${r.description}"${dt ? ` (previsto para ${dt})` : ''}. Obrigado!`);
           }
           return;
         }
@@ -3457,7 +4441,7 @@
         saveState(); renderAll();
       });
 
-      document.getElementById('global-month-filter').addEventListener('change', renderAll);
+      document.getElementById('global-month-filter').addEventListener('change', () => { cashSelectedDate = null; renderAll(); });
       function goToMonth(month) {
         const select = document.getElementById('global-month-filter');
         if (!Array.from(select.options).some((option) => option.value === month)) {
@@ -3465,10 +4449,27 @@
           select.add(new Option(monthLabel(month), month), next || null);
         }
         select.value = month;
+        cashSelectedDate = null;
         renderAll();
       }
       document.getElementById('btn-prev-month').onclick = () => goToMonth(addMonths(getMonth(), -1));
       document.getElementById('btn-next-month').onclick = () => goToMonth(addMonths(getMonth(), 1));
+      document.getElementById('cash-cal-prev')?.addEventListener('click', () => goToMonth(addMonths(getMonth(), -1)));
+      document.getElementById('cash-cal-next')?.addEventListener('click', () => goToMonth(addMonths(getMonth(), 1)));
+      document.getElementById('cash-cal-clear-day')?.addEventListener('click', () => { cashSelectedDate = null; renderCashView(); if (window.lucide) lucide.createIcons(); });
+      document.getElementById('cash-add-selected-day')?.addEventListener('click', () => openCashItemModal('income', null, cashSelectedDate));
+      document.getElementById('cash-include-inv')?.addEventListener('change', (e) => {
+        cashIncludeInvestments = Boolean(e.target.checked);
+        renderCashView();
+      });
+      document.getElementById('btn-cash-set-balance')?.addEventListener('click', openCashBalanceModal);
+      document.getElementById('btn-cash-new-in')?.addEventListener('click', () => openCashItemModal('income'));
+      document.getElementById('btn-cash-new-out')?.addEventListener('click', () => openCashItemModal('expense'));
+      document.getElementById('btn-new-receivable')?.addEventListener('click', () => openReceivableModal());
+      document.getElementById('recv-search')?.addEventListener('input', (e) => {
+        recvSearch = e.target.value || '';
+        renderReceivablesView();
+      });
       document.getElementById('global-search')?.addEventListener('input', (e) => {
         searchTerm = e.target.value || '';
         renderDashboard();
@@ -3513,6 +4514,174 @@
       document.getElementById('btn-copy-share').addEventListener('click', () => copyText(document.getElementById('share-text').value));
 
       // Forms
+      document.getElementById('form-cash-item').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('ci-edit-id').value;
+        const kind = document.getElementById('ci-kind').value === 'income' ? 'income' : 'expense';
+        const amount = Number(document.getElementById('ci-amount').value) || 0;
+        const title = document.getElementById('ci-title').value.trim();
+        const dueDate = document.getElementById('ci-date').value || `${getMonth()}-10`;
+        const recurring = document.getElementById('ci-recurring').value === 'monthly' ? 'monthly' : 'once';
+        const category = document.getElementById('ci-cat').value || 'Outros';
+        const accountId = document.getElementById('ci-acc').value || null;
+        const note = document.getElementById('ci-note').value.trim();
+        if (!title || amount <= 0) return;
+
+        if (editId) {
+          const existing = state.cashItems.find((x) => x.id === editId);
+          if (existing) {
+            existing.kind = kind;
+            existing.amount = amount;
+            existing.title = title;
+            existing.dueDate = dueDate;
+            existing.recurring = recurring;
+            existing.category = category;
+            existing.accountId = accountId;
+            existing.note = note;
+            saveState();
+            closeModal('modal-cash-item');
+            renderAll();
+            showToast('Lançamento atualizado.');
+            return;
+          }
+        }
+
+        state.cashItems.push({
+          id: `ci_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          kind,
+          category,
+          amount,
+          dueDate,
+          recurring,
+          accountId,
+          settledMonths: {},
+          note,
+        });
+        saveState();
+        closeModal('modal-cash-item');
+        renderAll();
+        showToast(kind === 'income' ? 'Recebimento agendado no calendário.' : 'Dívida / conta agendada no calendário.');
+      });
+
+      document.getElementById('form-cash-balance').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const selVal = document.getElementById('cb-account').value;
+        const amount = Number(document.getElementById('cb-amount').value);
+        if (!Number.isFinite(amount)) return;
+
+        if (selVal === '__new__') {
+          const name = document.getElementById('cb-new-name').value.trim() || 'Caixa principal';
+          state.accounts.push({
+            id: `acc_${Date.now()}`,
+            name,
+            balance: Math.round(amount * 100) / 100,
+            color: '#2563eb',
+            includeInCash: true,
+          });
+        } else {
+          const acc = state.accounts.find((a) => a.id === selVal);
+          if (acc) acc.balance = Math.round(amount * 100) / 100;
+        }
+        saveState();
+        populateSelects();
+        closeModal('modal-cash-balance');
+        renderAll();
+        showToast('Saldo atual atualizado.');
+      });
+
+      document.getElementById('form-receivable').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('recv-edit-id').value;
+        const debtorName = document.getElementById('recv-debtor').value.trim();
+        const kind = document.getElementById('recv-kind').value || 'Empréstimo';
+        const description = document.getElementById('recv-desc').value.trim();
+        const amount = Number(document.getElementById('recv-amount').value) || 0;
+        const expectedDate = document.getElementById('recv-date').value || `${getMonth()}-15`;
+        const accountId = document.getElementById('recv-acc').value || null;
+        const note = document.getElementById('recv-note').value.trim();
+        if (!debtorName || !description || amount <= 0) return;
+
+        const matchedPerson = state.people.find((p) => p.name.trim().toLowerCase() === debtorName.toLowerCase());
+        const personId = matchedPerson ? matchedPerson.id : null;
+
+        if (editId) {
+          const existing = state.receivables.find((x) => x.id === editId);
+          if (existing) {
+            existing.debtorName = debtorName;
+            existing.personId = personId;
+            existing.kind = kind;
+            existing.description = description;
+            existing.amount = amount;
+            existing.expectedDate = expectedDate;
+            existing.accountId = accountId;
+            existing.note = note;
+            if (existing.receivedAmount >= amount) {
+              existing.receivedAmount = amount;
+              existing.status = 'paid';
+            } else if (existing.receivedAmount > 0) {
+              existing.status = 'partial';
+            } else {
+              existing.status = 'open';
+            }
+            saveState();
+            populateSelects();
+            closeModal('modal-receivable');
+            renderAll();
+            showToast('Recebível atualizado.');
+            return;
+          }
+        }
+
+        state.receivables.unshift({
+          id: `rv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          debtorName,
+          personId,
+          description,
+          kind,
+          amount,
+          receivedAmount: 0,
+          expectedDate,
+          accountId,
+          status: 'open',
+          paidAt: null,
+          note,
+        });
+        saveState();
+        populateSelects();
+        closeModal('modal-receivable');
+        renderAll();
+        showToast('Recebível cadastrado e adicionado ao calendário do Caixa.');
+      });
+
+      document.getElementById('form-recv-partial').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('recv-partial-id').value;
+        const r = state.receivables.find((x) => x.id === id);
+        if (!r) return;
+        const val = Number(document.getElementById('recv-partial-amount').value) || 0;
+        const rem = Math.max(0, Math.round(((Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)) * 100) / 100);
+        const applied = Math.min(rem, Math.max(0, Math.round(val * 100) / 100));
+        if (applied <= 0) return;
+
+        const chosenAcc = document.getElementById('recv-partial-acc').value || r.accountId;
+        const acc = applyBalanceDelta(chosenAcc, applied);
+        if (!r.accountId) r.accountId = acc.id;
+        r.receivedAmount = Math.round(((Number(r.receivedAmount) || 0) + applied) * 100) / 100;
+        if (r.receivedAmount >= (Number(r.amount) || 0) - 0.004) {
+          r.receivedAmount = Number(r.amount) || 0;
+          r.status = 'paid';
+          r.paidAt = todayIso();
+        } else {
+          r.status = 'partial';
+        }
+        saveState();
+        populateSelects();
+        closeModal('modal-recv-partial');
+        renderAll();
+        showToast(`+${fmtBRL(applied)} recebido de ${r.debtorName} e somado em ${acc.name}.`);
+      });
+
       document.getElementById('form-purchase').addEventListener('submit', (e) => {
         e.preventDefault();
         const totalCents = Math.round((Number(document.getElementById('cp-amount').value) || 0) * 100);
@@ -3672,6 +4841,37 @@
         showToast('Backup JSON baixado.');
       });
 
+      document.getElementById('btn-reset-all')?.addEventListener('click', async () => {
+        const confirmed = window.confirm('Tem certeza que deseja APAGAR TODOS os dados do app (contas, cartões, compras, investimentos, caixa, recebíveis e Pluggy) e recomeçar do zero?');
+        if (!confirmed) return;
+        try {
+          const res = await fetch('/api/reset', { method: 'POST', credentials: 'same-origin' });
+          if (res.status === 401) {
+            showToast('Faça login novamente para zerar os dados na nuvem.');
+            return;
+          }
+          if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.error || 'Falha ao zerar banco D1.');
+          }
+        } catch (err) {
+          // If running offline/without Worker, still clear local state cleanly
+          console.warn('Reset API fallback:', err);
+        }
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('pg-draft-v1');
+        } catch {}
+        state = getDefaultState();
+        integration = null;
+        selectedCardId = '';
+        selectedPersonId = 'p_italo';
+        cashSelectedDate = null;
+        populateSelects();
+        renderAll();
+        showToast('Todos os dados foram apagados. Você está começando do zero!');
+      });
+
       // Calculator reactive bindings
       ['calc-initial', 'calc-monthly', 'calc-years', 'calc-rate', 'calc-ipca', 'calc-ir'].forEach((id) => {
         document.getElementById(id).addEventListener('input', () => {
@@ -3703,7 +4903,7 @@
           getState: () => state,
           setState: (cloudState) => {
             if (cloudState && Array.isArray(cloudState.accounts)) {
-              state = cloudState;
+              state = normalizeState(cloudState);
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
               if (state.cards.length && !state.cards.some((c) => c.id === selectedCardId)) selectedCardId = state.cards[0].id;
               if (state.people.length && !state.people.some((p) => p.id === selectedPersonId)) selectedPersonId = state.people.find((p) => !p.isOwner)?.id || state.people[0].id;

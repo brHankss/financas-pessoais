@@ -2,16 +2,22 @@ import type {
   Account,
   BankTransaction,
   Card,
+  CardBillPayment,
   CardPurchase,
+  CashItem,
   FinancialState,
   FixedIncome,
   Investment,
   MarketRates,
   Person,
   PersonEvent,
+  Receivable,
 } from '../types';
 
 let schemaInitialized = false;
+
+export const WORKSPACE_VERSION = 'fresh-20261202';
+const RESET_MIGRATION_ID = 'fresh-start-20261202';
 
 export function resetSchemaCacheForTests(): void {
   schemaInitialized = false;
@@ -22,8 +28,17 @@ export function getDefaultState(): FinancialState {
     theme: 'dark',
     monthlyBudgetCap: 0,
     marketRates: { cdi: 13.65, ipca: 4.5, irRate: 0.175 },
-    accounts: [], cards: [], people: [], cardPurchases: [], personEvents: [],
-    fixedIncomes: [], bankTransactions: [], investments: [],
+    accounts: [],
+    cards: [],
+    people: [],
+    cardPurchases: [],
+    personEvents: [],
+    fixedIncomes: [],
+    bankTransactions: [],
+    investments: [],
+    cashItems: [],
+    receivables: [],
+    cardBillPayments: [],
   };
 }
 
@@ -45,6 +60,35 @@ async function ensureColumns(
   }
 }
 
+const DATA_TABLES = [
+  'card_purchase_splits',
+  'card_statement_amounts',
+  'card_purchases',
+  'card_bill_payments',
+  'person_events',
+  'bank_transactions',
+  'fixed_incomes',
+  'investments',
+  'cash_items',
+  'receivables',
+  'cards',
+  'accounts',
+  'people',
+  'app_settings',
+  'pluggy_synced_tx',
+  'pluggy_links',
+  'pluggy_excluded',
+  'pluggy_positions',
+] as const;
+
+export async function resetAllWorkspaceData(db: D1Database): Promise<void> {
+  await ensureSchema(db);
+  await db.batch([
+    ...DATA_TABLES.map((table) => db.prepare(`DELETE FROM ${table}`)),
+    db.prepare('UPDATE pluggy_config SET revision = revision + 1, last_sync = NULL, status = NULL WHERE id = 1'),
+  ]);
+}
+
 export async function ensureSchema(db: D1Database): Promise<void> {
   if (schemaInitialized) return;
 
@@ -56,10 +100,13 @@ export async function ensureSchema(db: D1Database): Promise<void> {
     `CREATE TABLE IF NOT EXISTS card_purchases (id TEXT PRIMARY KEY, card_id TEXT NOT NULL, purchase_date TEXT NOT NULL, start_month TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'Outros', total_cents INTEGER NOT NULL DEFAULT 0, installments INTEGER NOT NULL DEFAULT 1, source TEXT NOT NULL DEFAULT 'manual', external_id TEXT, import_key TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
     `CREATE TABLE IF NOT EXISTS card_statement_amounts (purchase_id TEXT NOT NULL, month_key TEXT NOT NULL, cents INTEGER NOT NULL, PRIMARY KEY (purchase_id, month_key))`,
     `CREATE TABLE IF NOT EXISTS card_purchase_splits (id INTEGER PRIMARY KEY AUTOINCREMENT, purchase_id TEXT NOT NULL, person_id TEXT NOT NULL, cents INTEGER NOT NULL DEFAULT 0)`,
+    `CREATE TABLE IF NOT EXISTS card_bill_payments (card_id TEXT NOT NULL, month_key TEXT NOT NULL, paid_amount REAL NOT NULL DEFAULT 0, account_id TEXT, paid_at TEXT NOT NULL, PRIMARY KEY (card_id, month_key))`,
     `CREATE TABLE IF NOT EXISTS person_events (id TEXT PRIMARY KEY, person_id TEXT NOT NULL, month_key TEXT NOT NULL, event_type TEXT NOT NULL, cents INTEGER NOT NULL DEFAULT 0, event_date TEXT NOT NULL, account_id TEXT, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
     `CREATE TABLE IF NOT EXISTS fixed_incomes (id TEXT PRIMARY KEY, title TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, pay_day INTEGER NOT NULL DEFAULT 5, account_id TEXT NOT NULL, received_months_json TEXT NOT NULL DEFAULT '{}', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
     `CREATE TABLE IF NOT EXISTS bank_transactions (id TEXT PRIMARY KEY, tx_date TEXT NOT NULL, description TEXT NOT NULL, tx_type TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'Outros', account_id TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, source TEXT NOT NULL DEFAULT 'manual', external_id TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
     `CREATE TABLE IF NOT EXISTS investments (id TEXT PRIMARY KEY, name TEXT NOT NULL, rate_type TEXT NOT NULL DEFAULT 'CDI', rate_val REAL NOT NULL DEFAULT 100, tax_free INTEGER NOT NULL DEFAULT 0, gross REAL NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+    `CREATE TABLE IF NOT EXISTS cash_items (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, category TEXT NOT NULL DEFAULT 'Outros', amount REAL NOT NULL DEFAULT 0, due_date TEXT NOT NULL, recurring TEXT NOT NULL DEFAULT 'once', account_id TEXT, settled_months_json TEXT NOT NULL DEFAULT '{}', note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
+    `CREATE TABLE IF NOT EXISTS receivables (id TEXT PRIMARY KEY, debtor_name TEXT NOT NULL, person_id TEXT, description TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'Empréstimo', amount REAL NOT NULL DEFAULT 0, received_amount REAL NOT NULL DEFAULT 0, expected_date TEXT NOT NULL, account_id TEXT, status TEXT NOT NULL DEFAULT 'open', paid_at TEXT, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now')))`,
     `CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, device_name TEXT NOT NULL DEFAULT 'Navegador', created_at TEXT NOT NULL DEFAULT (datetime('now')), expires_at TEXT NOT NULL)`,
     `CREATE TABLE IF NOT EXISTS pluggy_config (id INTEGER PRIMARY KEY, prefs TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 0, last_sync TEXT, status TEXT)`,
     `CREATE TABLE IF NOT EXISTS pluggy_positions (id TEXT PRIMARY KEY, item TEXT NOT NULL, category TEXT NOT NULL, payload TEXT NOT NULL)`,
@@ -70,7 +117,7 @@ export async function ensureSchema(db: D1Database): Promise<void> {
 
   await db.batch(ddl.map((sql) => db.prepare(sql)));
 
-  // Safely upgrade pre-existing tables without dropping or altering existing user data.
+  // Safely upgrade pre-existing tables without breaking existing deployments.
   await ensureColumns(db, 'accounts', [
     { name: 'include_in_cash', definition: 'INTEGER NOT NULL DEFAULT 1' },
   ]);
@@ -90,16 +137,19 @@ export async function ensureSchema(db: D1Database): Promise<void> {
     db.prepare('CREATE INDEX IF NOT EXISTS idx_bank_tx_external ON bank_transactions(external_id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_card_purchases_external ON card_purchases(external_id)'),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_card_purchases_import_key ON card_purchases(import_key)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_cash_items_date ON cash_items(due_date)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_receivables_date ON receivables(expected_date)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_receivables_status ON receivables(status)'),
   ]);
 
-  // A single D1 transaction clears the old dataset once, including during concurrent cold starts.
-  const tables = ['card_purchase_splits', 'card_statement_amounts', 'card_purchases', 'person_events',
-    'bank_transactions', 'fixed_incomes', 'investments', 'cards', 'accounts', 'people', 'app_settings'];
-  const guard = "NOT EXISTS (SELECT 1 FROM workspace_migrations WHERE id = 'fresh-start-20261121')";
+  // One-time clean fresh-start reset requested by the user (preserves active login sessions).
+  const guard = `NOT EXISTS (SELECT 1 FROM workspace_migrations WHERE id = '${RESET_MIGRATION_ID}')`;
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS workspace_migrations (id TEXT PRIMARY KEY)'),
-    ...tables.map(table => db.prepare(`DELETE FROM ${table} WHERE ${guard}`)),
-    db.prepare("INSERT OR IGNORE INTO workspace_migrations(id) VALUES ('fresh-start-20261121')"),
+    ...DATA_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE ${guard}`)),
+    db.prepare(`UPDATE pluggy_config SET revision = revision + 1, last_sync = NULL, status = NULL WHERE id = 1 AND ${guard}`),
+    db.prepare(`INSERT OR IGNORE INTO workspace_migrations(id) VALUES ('fresh-start-20261121')`),
+    db.prepare(`INSERT OR IGNORE INTO workspace_migrations(id) VALUES ('${RESET_MIGRATION_ID}')`),
   ]);
 
   schemaInitialized = true;
@@ -120,6 +170,9 @@ export async function loadFullState(db: D1Database): Promise<FinancialState> {
     bankRes,
     invRes,
     statementRes,
+    cashRes,
+    recvRes,
+    billPayRes,
   ] = await db.batch([
     db.prepare('SELECT key, value FROM app_settings'),
     db.prepare('SELECT id, name, balance, color, include_in_cash FROM accounts ORDER BY sort_order ASC, created_at ASC'),
@@ -132,6 +185,9 @@ export async function loadFullState(db: D1Database): Promise<FinancialState> {
     db.prepare('SELECT id, tx_date, description, tx_type, category, account_id, amount, source, external_id FROM bank_transactions ORDER BY tx_date DESC'),
     db.prepare('SELECT id, name, rate_type, rate_val, tax_free, gross FROM investments ORDER BY gross DESC'),
     db.prepare('SELECT purchase_id, month_key, cents FROM card_statement_amounts'),
+    db.prepare('SELECT id, title, kind, category, amount, due_date, recurring, account_id, settled_months_json, note FROM cash_items ORDER BY due_date ASC, created_at ASC'),
+    db.prepare('SELECT id, debtor_name, person_id, description, kind, amount, received_amount, expected_date, account_id, status, paid_at, note FROM receivables ORDER BY expected_date ASC, created_at DESC'),
+    db.prepare('SELECT card_id, month_key, paid_amount, account_id, paid_at FROM card_bill_payments'),
   ]);
 
   const settingsMap = new Map<string, string>();
@@ -256,6 +312,55 @@ export async function loadFullState(db: D1Database): Promise<FinancialState> {
     gross: Number(r.gross) || 0,
   }));
 
+  const cashItems: CashItem[] = ((cashRes.results as Array<Record<string, unknown>>) || []).map((r) => {
+    let settledMonths: Record<string, boolean> = {};
+    try {
+      settledMonths = JSON.parse(String(r.settled_months_json || '{}')) as Record<string, boolean>;
+    } catch {
+      settledMonths = {};
+    }
+    return {
+      id: String(r.id),
+      title: String(r.title),
+      kind: String(r.kind) === 'income' ? 'income' : 'expense',
+      category: String(r.category || 'Outros'),
+      amount: Number(r.amount) || 0,
+      dueDate: String(r.due_date),
+      recurring: String(r.recurring) === 'monthly' ? 'monthly' : 'once',
+      accountId: r.account_id ? String(r.account_id) : null,
+      settledMonths,
+      note: String(r.note || ''),
+    };
+  });
+
+  const receivables: Receivable[] = ((recvRes.results as Array<Record<string, unknown>>) || []).map((r) => {
+    const rawStatus = String(r.status || 'open');
+    const status: Receivable['status'] =
+      rawStatus === 'paid' ? 'paid' : rawStatus === 'partial' ? 'partial' : 'open';
+    return {
+      id: String(r.id),
+      debtorName: String(r.debtor_name),
+      personId: r.person_id ? String(r.person_id) : null,
+      description: String(r.description),
+      kind: String(r.kind || 'Empréstimo'),
+      amount: Number(r.amount) || 0,
+      receivedAmount: Number(r.received_amount) || 0,
+      expectedDate: String(r.expected_date),
+      accountId: r.account_id ? String(r.account_id) : null,
+      status,
+      paidAt: r.paid_at ? String(r.paid_at) : null,
+      note: String(r.note || ''),
+    };
+  });
+
+  const cardBillPayments: CardBillPayment[] = ((billPayRes.results as Array<Record<string, unknown>>) || []).map((r) => ({
+    cardId: String(r.card_id),
+    month: String(r.month_key),
+    paidAmount: Number(r.paid_amount) || 0,
+    accountId: r.account_id ? String(r.account_id) : null,
+    paidAt: String(r.paid_at),
+  }));
+
   return {
     theme: settingsMap.get('theme') === 'light' ? 'light' : 'dark',
     monthlyBudgetCap: Number(settingsMap.get('monthlyBudgetCap')) || 0,
@@ -268,6 +373,9 @@ export async function loadFullState(db: D1Database): Promise<FinancialState> {
     fixedIncomes,
     bankTransactions,
     investments,
+    cashItems,
+    receivables,
+    cardBillPayments,
   };
 }
 
@@ -276,10 +384,13 @@ export async function saveFullState(db: D1Database, state: FinancialState): Prom
   const stmts: D1PreparedStatement[] = [
     db.prepare('DELETE FROM card_purchase_splits'),
     db.prepare('DELETE FROM card_purchases'),
+    db.prepare('DELETE FROM card_bill_payments'),
     db.prepare('DELETE FROM person_events'),
     db.prepare('DELETE FROM fixed_incomes'),
     db.prepare('DELETE FROM bank_transactions'),
     db.prepare('DELETE FROM investments'),
+    db.prepare('DELETE FROM cash_items'),
+    db.prepare('DELETE FROM receivables'),
     db.prepare('DELETE FROM cards'),
     db.prepare('DELETE FROM people'),
     db.prepare('DELETE FROM accounts'),
@@ -358,6 +469,16 @@ export async function saveFullState(db: D1Database, state: FinancialState): Prom
     });
   });
 
+  (state.cardBillPayments || []).forEach((bp) => {
+    if (bp.cardId && /^\d{4}-(0[1-9]|1[0-2])$/.test(bp.month)) {
+      stmts.push(
+        db.prepare(
+          'INSERT OR REPLACE INTO card_bill_payments (card_id, month_key, paid_amount, account_id, paid_at) VALUES (?, ?, ?, ?, ?)'
+        ).bind(bp.cardId, bp.month, Number(bp.paidAmount) || 0, bp.accountId || null, bp.paidAt || new Date().toISOString())
+      );
+    }
+  });
+
   (state.personEvents || []).forEach((ev) => {
     stmts.push(
       db.prepare(
@@ -398,6 +519,47 @@ export async function saveFullState(db: D1Database, state: FinancialState): Prom
       db.prepare(
         'INSERT INTO investments (id, name, rate_type, rate_val, tax_free, gross) VALUES (?, ?, ?, ?, ?, ?)'
       ).bind(inv.id, inv.name, inv.rateType || 'CDI', Number(inv.rateVal) || 100, inv.taxFree ? 1 : 0, Number(inv.gross) || 0)
+    );
+  });
+
+  (state.cashItems || []).forEach((ci) => {
+    stmts.push(
+      db.prepare(
+        'INSERT INTO cash_items (id, title, kind, category, amount, due_date, recurring, account_id, settled_months_json, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(
+        ci.id,
+        ci.title,
+        ci.kind === 'income' ? 'income' : 'expense',
+        ci.category || 'Outros',
+        Number(ci.amount) || 0,
+        ci.dueDate,
+        ci.recurring === 'monthly' ? 'monthly' : 'once',
+        ci.accountId || null,
+        JSON.stringify(ci.settledMonths || {}),
+        ci.note || '',
+      )
+    );
+  });
+
+  (state.receivables || []).forEach((rc) => {
+    const status = rc.status === 'paid' ? 'paid' : rc.status === 'partial' ? 'partial' : 'open';
+    stmts.push(
+      db.prepare(
+        'INSERT INTO receivables (id, debtor_name, person_id, description, kind, amount, received_amount, expected_date, account_id, status, paid_at, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(
+        rc.id,
+        rc.debtorName,
+        rc.personId || null,
+        rc.description,
+        rc.kind || 'Empréstimo',
+        Number(rc.amount) || 0,
+        Number(rc.receivedAmount) || 0,
+        rc.expectedDate,
+        rc.accountId || null,
+        status,
+        rc.paidAt || null,
+        rc.note || '',
+      )
     );
   });
 
@@ -453,13 +615,15 @@ export async function insertCardPurchasesIncremental(
 
 export async function getDbStats(db: D1Database): Promise<Record<string, number>> {
   await ensureSchema(db);
-  const [acc, cards, people, purchases, tx, inv] = await db.batch([
+  const [acc, cards, people, purchases, tx, inv, cash, recv] = await db.batch([
     db.prepare('SELECT COUNT(*) as c FROM accounts'),
     db.prepare('SELECT COUNT(*) as c FROM cards'),
     db.prepare('SELECT COUNT(*) as c FROM people'),
     db.prepare('SELECT COUNT(*) as c FROM card_purchases'),
     db.prepare('SELECT COUNT(*) as c FROM bank_transactions'),
     db.prepare('SELECT COUNT(*) as c FROM investments'),
+    db.prepare('SELECT COUNT(*) as c FROM cash_items'),
+    db.prepare('SELECT COUNT(*) as c FROM receivables'),
   ]);
   const pick = (r: D1Result) => Number((r.results?.[0] as { c?: number } | undefined)?.c || 0);
   return {
@@ -469,5 +633,7 @@ export async function getDbStats(db: D1Database): Promise<Record<string, number>
     cardPurchases: pick(purchases),
     bankTransactions: pick(tx),
     investments: pick(inv),
+    cashItems: pick(cash),
+    receivables: pick(recv),
   };
 }
