@@ -922,9 +922,10 @@
                 <label>Tipo <select class="bill-field" name="kind"><option value="account">Conta bancária</option><option value="card">Cartão</option></select></label>
                 <label>Nome <input required maxlength="100" class="bill-field" name="name"></label>
                 <label id="manual-balance">Saldo inicial <input class="bill-field" type="number" step="0.01" name="balance" value="0"></label>
-                <div id="manual-card" hidden><label>Final <input name="last4" class="bill-field" pattern="[0-9]{4}" maxlength="4"></label>
-                <label>Dia de fechamento <input type="number" name="closing" min="1" max="31" class="bill-field"></label>
-                <label>Dia de vencimento <input type="number" name="due" min="1" max="31" class="bill-field"></label></div>
+                <div id="manual-card" hidden>
+                  <label>Dia de fechamento <input type="number" name="closing" min="1" max="31" class="bill-field"></label>
+                  <label>Dia de vencimento <input type="number" name="due" min="1" max="31" class="bill-field"></label>
+                </div>
                 <button class="bill-btn" type="submit">Cadastrar</button>
               </form>
             </div>
@@ -1894,7 +1895,7 @@
             date: clampDateToMonth(mKey, c.dueDay || 10),
             kind: 'expense',
             title: `Fatura ${c.name}`,
-            subtitle: `Cartão •••• ${c.last4} · Vence dia ${c.dueDay || 10}`,
+            subtitle: `${c.last4 && c.last4 !== '0000' && c.last4 !== '—' ? `Cartão •••• ${c.last4} · ` : ''}Vence dia ${c.dueDay || 10}`,
             amount: payment ? (Number(payment.paidAmount) || bill) : bill,
             settled: Boolean(payment),
             accountId: payment?.accountId || null,
@@ -2546,7 +2547,7 @@
                     <span class="text-xs font-bold truncate">${esc(c.name)}</span>
                     ${originBadge(c.origin)}
                   </div>
-                  <p class="text-[10px] text-zinc-400 mt-1">Fatura de ${monthLabel(mKey)} · •••• ${esc(c.last4)}</p>
+                  <p class="text-[10px] text-zinc-400 mt-1">Fatura de ${monthLabel(mKey)}${c.last4 && c.last4 !== '0000' && c.last4 !== '—' ? ` · •••• ${esc(c.last4)}` : ''}</p>
                   <p class="text-lg font-extrabold mt-0.5 tabular-nums">${fmtCents(bill)}</p>
                   <p class="text-[11px] text-zinc-400 mt-0.5">Fecha dia ${c.closeDay} · Vence dia ${c.dueDay}</p>
                   ${committed != null ? `<p class="text-[10px] text-zinc-400 mt-1">Limite comprometido: ${fmtBRL(committed)}${c.limit ? ' / ' + fmtBRL(c.limit) : ''}</p>` : ''}
@@ -3709,9 +3710,11 @@
         if (impPdfBtn) impPdfBtn.disabled = true;
         targetStatus.textContent = file.name.toLowerCase().endsWith('.csv') ? 'Lendo fatura CSV…' : 'Lendo as páginas do PDF…';
         try {
-          const { rows, skipped, holders } = await StatementReader.read(file, resolvedMonth);
+          const { rows, skipped, holders, rawTextLength } = await StatementReader.read(file, resolvedMonth);
           if (!rows.length) {
-            targetStatus.textContent = 'Nenhuma compra reconhecida. Use um PDF selecionável (não escaneado como imagem) ou CSV com data, descrição e valor.';
+            targetStatus.textContent = rawTextLength != null && rawTextLength < 40
+              ? 'Este PDF não possui texto selecionável (parece ser imagem escaneada). Baixe o PDF original pelo app/site do banco ou exporte em CSV.'
+              : 'Nenhuma compra reconhecida neste arquivo. Confira se é o PDF completo da fatura (com a lista de lançamentos) ou envie em CSV.';
             return;
           }
           const existing = getMonthInstallments(resolvedMonth, true).filter((r) => r.cardId === resolvedCardId);
@@ -4242,14 +4245,14 @@
         const card = manual.elements.kind.value === 'card';
         document.getElementById('manual-balance').hidden = card;
         document.getElementById('manual-card').hidden = !card;
-        for (const field of ['last4', 'closing', 'due']) manual.elements[field].required = card;
+        for (const field of ['closing', 'due']) manual.elements[field].required = card;
       };
       manual.onsubmit = (event) => {
         event.preventDefault();
         const data = new FormData(manual), name = String(data.get('name')).trim(), id = crypto.randomUUID();
         if (!name) return;
         if (data.get('kind') === 'card') {
-          state.cards.push({ id, name, institution: 'Manual', last4: data.get('last4'), limit: 0, closeDay: Number(data.get('closing')), dueDay: Number(data.get('due')) });
+          state.cards.push({ id, name, institution: 'Manual', last4: '', limit: 0, closeDay: Number(data.get('closing')), dueDay: Number(data.get('due')) });
           selectedCardId = id;
         } else state.accounts.push({ id, name, balance: Number(data.get('balance')), color: '#2563eb', includeInCash: true });
         manual.reset();

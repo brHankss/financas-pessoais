@@ -8,7 +8,7 @@ window.StatementReader = (() => {
   const isoDateExact = /^(\d{4})-(\d{2})-(\d{2})/;
   const brDateExact = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/;
   // Monetary value at end of line: must be preceded by start/space/R$/sign and NOT followed by %.
-  const moneyEndPattern = /(?:^|[\s(])(?:R\$\s*)?(-?\s*(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2})\s*([CD+-])?$/i;
+  const moneyEndPattern = /(?:^|[\s(])(?:R\$\s*)?(-?\s*(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2})\s*(?:BRL\s*)?([CD+-])?$/i;
   // Parcel pattern: "02/10", "2/6", "Parc 2/5", "Parcela 3 de 12".
   const installmentPattern = /(?:\b(?:parc(?:ela)?\.?)\s*)?\b(\d{1,2})\s*(?:\/|\bde\b)\s*(\d{1,2})\b/i;
 
@@ -250,19 +250,21 @@ window.StatementReader = (() => {
     const low = cleanLower(text);
     const compact = stripAccents(text).toLowerCase().replace(/[^a-z0-9]/g, '');
 
-    // Sections to IGNORE (future installments, limits, summaries, payment options, boleto)
+    // ONLY ignore sections that contain future-month transactions (which look like purchases!) or boleto.
+    // Non-purchase summary/limit boxes (Resumo da fatura, Limites de crédito, Limite de saque) are already
+    // rejected line-by-line by isIgnoredDescription() + datePattern, so they must NOT poison later pages!
     if (
-      /^(?:comprasparceladasproximasfaturas|parcelasdasproximasfaturas|parcelamentosfuturos|lancamentosfuturos|comprasparaasproximasfaturas|proximasfaturas|demonstrativodeparcelasfuturas)/.test(compact) ||
-      /^(?:limitesdecredito|meuslimites|limitedecredito|limitedesaque|opcoesdepagamento|parcelamentodafatura|parcelamentodefatura|simulacaodeparcelamento|encargosfinanceiros|taxasdejuros|fichadecompensacao|resumodafatura|resumofinanceiro|programadepontos|demonstrativodeencargos)/.test(compact) ||
-      /\b(?:compras\s+parceladas\s*[-–]?\s*proximas\s+faturas|parcelas\s+a\s+vencer|proximas\s+faturas|opcoes\s+de\s+parcelamento|limites\s+de\s+credito|ficha\s+de\s+compensacao)\b/.test(low)
+      /^(?:comprasparceladasproximasfaturas|parcelasdasproximasfaturas|parcelamentosfuturos|lancamentosfuturos|comprasparaasproximasfaturas|proximasfaturas|demonstrativodeparcelasfuturas|parcelasavencer|fichadecompensacao)/.test(compact) ||
+      /\b(?:compras\s+parceladas\s*[-–]?\s*proximas\s+faturas|parcelas\s+a\s+vencer|proximas\s+faturas|lancamentos\s+futuros|parcelas\s+futuras|ficha\s+de\s+compensacao)\b/.test(low)
     ) {
       return 'ignore';
     }
 
-    // Sections to INCLUDE (current bill purchases)
+    // Sections to INCLUDE (current bill purchases / table headers)
     if (
-      /^(?:lancamentosatuais|lancamentosdestafatura|lancamentoscomprasesaques|detalhamentodafatura|detalhamentodoslancamentos|transacoesdoperiodo|transacoesde|comprasedespesas|lancamentosnacionais|lancamentosinternacionais|despesasnobrasil|despesasnoexterior|movimentacoesdafatura)/.test(compact) ||
-      /\b(?:lancamentos\s*:\s*compras|lancamentos\s+atuais|lancamentos\s+desta\s+fatura|detalhamento\s+da\s+fatura|detalhamento\s+dos\s+lancamentos|despesas\s+no\s+brasil|despesas\s+no\s+exterior)\b/.test(low)
+      /^(?:lancamentos|transacoes|compras|despesas|detalhamento|movimentacoes|extrato|demonstrativodedespesas|historicodedespesas)/.test(compact) ||
+      /\b(?:lancamentos\s*:\s*compras|lancamentos\s+atuais|lancamentos\s+desta\s+fatura|lancamentos\s+no\s+cartao|detalhamento\s+da\s+fatura|detalhamento\s+dos\s+lancamentos|despesas\s+no\s+brasil|despesas\s+no\s+exterior)\b/.test(low) ||
+      (/\bdata\b/.test(low) && /\b(?:descricao|estabelecimento|lancamento|lancamentos|historico|compra)\b/.test(low) && /\bvalor\b/.test(low))
     ) {
       return 'active';
     }
@@ -271,7 +273,7 @@ window.StatementReader = (() => {
   }
 
   function parsePdfLine(line, month, holderContext = null) {
-    const rawLine = String(line || '').trim();
+    const rawLine = String(line || '').trim().replace(/^[•·▪▫►▶–—]\s*/, '');
     if (!rawLine) return null;
 
     // Reject percentage lines (e.g. CET / interest rate rows like "15/11 Juros 14,99%")
@@ -280,8 +282,17 @@ window.StatementReader = (() => {
     const date = rawLine.match(datePattern);
     if (!date) return null;
 
-    const body = rawLine.slice(date[0].length).trim();
+    let body = rawLine.slice(date[0].length).trim();
     if (!body) return null;
+
+    // Handle 2-currency statements (Bradesco, BB, Caixa, Sicoob) that end domestic rows with "0,00" in the US$ column
+    const trailingZeroUsd = body.match(/\s+(?:(?:US\$|USD|\$)\s*)?0,00\s*$/i);
+    if (trailingZeroUsd) {
+      const stripped = body.slice(0, trailingZeroUsd.index).trim();
+      if (moneyEndPattern.test(stripped)) {
+        body = stripped;
+      }
+    }
 
     const money = body.match(moneyEndPattern);
     if (!money) return null;
@@ -464,7 +475,7 @@ window.StatementReader = (() => {
 
     for (const item of sorted) {
       const y = item.transform[5];
-      if (!rows.length || Math.abs(rows.at(-1).y - y) > 2.8) {
+      if (!rows.length || Math.abs(rows.at(-1).y - y) > 4.0) {
         rows.push({ y, items: [] });
       }
       rows.at(-1).items.push(item);
@@ -483,8 +494,10 @@ window.StatementReader = (() => {
         const gap = prevEndX == null ? 0 : x - prevEndX;
 
         // Split if two columns on the same Y weren't separated earlier:
-        // e.g. left segment already ends in money and right segment starts a new date or summary box
-        if (line && moneyEndPattern.test(line) && (datePattern.test(chunk + ' ') || gap > 38)) {
+        // e.g. left segment already ends in money and right segment starts a new date or summary label.
+        // Keep trailing pure-money columns (e.g. BRL next to USD) on the same line.
+        const chunkIsPureMoney = /^(?:(?:R\$|US\$|USD|\$)\s*)?-?\s*(?:\d{1,3}(?:\.\d{3})+|\d{1,6}),\d{2}(?:\s*(?:BRL|[CD+-]))?$/i.test(chunk);
+        if (line && moneyEndPattern.test(line) && (datePattern.test(chunk + ' ') || (gap > 38 && !chunkIsPureMoney))) {
           output.push({ text: line.trim(), y: row.y, col: colIndex });
           line = '';
         }
@@ -500,11 +513,25 @@ window.StatementReader = (() => {
     return output;
   }
 
+  function countValidPurchaseLines(lines) {
+    let count = 0;
+    for (const l of lines) {
+      const t = String(l.text || '').trim().replace(/^[•·▪▫►▶–—]\s*/, '');
+      if (datePattern.test(t) && moneyEndPattern.test(t)) {
+        const body = t.replace(datePattern, '').replace(moneyEndPattern, '').trim();
+        if (!isIgnoredDescription(body)) count++;
+      }
+    }
+    return count;
+  }
+
   // Detect 2-column Brazilian bank statement layouts (Itaú, Santander, Bradesco, BTG, Caixa)
-  // so left-column purchases never concatenate with right-column limits/totals!
+  // WITHOUT ever tearing single-column tables (Date+Description on left, Amount on right) in half!
   function extractPageLines(items, pageWidth = 595) {
     const valid = items.filter((t) => t.str && t.str.trim());
     if (!valid.length) return [];
+
+    const singleColLines = groupItemsIntoLines(valid, 0);
 
     // Find a vertical gutter near the horizontal center (between 38% and 62% of page width)
     const minSplitX = pageWidth * 0.38;
@@ -516,28 +543,37 @@ window.StatementReader = (() => {
       let leftCount = 0;
       let rightCount = 0;
       let crossing = 0;
-      let leftMoneyOrDate = 0;
-      let rightMoneyOrDate = 0;
+      let leftDates = 0;
+      let leftMoney = 0;
+      let rightDates = 0;
+      let rightMoney = 0;
 
       for (const it of valid) {
         const x0 = it.transform[4];
         const w = Math.max(0, Number(it.width) || it.str.trim().length * 4);
         const x1 = x0 + w;
-        // Ignore very wide full-page headers/footers in the top/bottom 10%
         if (w > pageWidth * 0.55) continue;
+        const txt = it.str.trim();
+        const isD = datePattern.test(txt + ' ');
+        const isM = moneyEndPattern.test(txt);
         if (x0 < sx - 4 && x1 > sx + 4) {
           crossing++;
         } else if (x1 <= sx + 4) {
           leftCount++;
-          if (datePattern.test(it.str.trim() + ' ') || moneyEndPattern.test(it.str.trim())) leftMoneyOrDate++;
+          if (isD) leftDates++;
+          if (isM) leftMoney++;
         } else {
           rightCount++;
-          if (datePattern.test(it.str.trim() + ' ') || moneyEndPattern.test(it.str.trim())) rightMoneyOrDate++;
+          if (isD) rightDates++;
+          if (isM) rightMoney++;
         }
       }
 
-      // Require clear two-column structure: substantial text on both sides, minimal crossing
-      if (leftCount >= 8 && rightCount >= 8 && (leftMoneyOrDate >= 2 || rightMoneyOrDate >= 2)) {
+      // A TRUE 2-column statement MUST have BOTH dates AND money on the left side OR BOTH on the right side!
+      // Single-column tables have dates on the left (leftMoney == 0) and money on the right (rightDates == 0).
+      const leftSelfContained = leftDates >= 2 && leftMoney >= 2;
+      const rightSelfContained = rightDates >= 2 && rightMoney >= 2;
+      if (leftCount >= 8 && rightCount >= 8 && (leftSelfContained || rightSelfContained)) {
         const crossingRatio = crossing / Math.max(1, leftCount + rightCount);
         if (crossingRatio < 0.08) {
           const balance = Math.min(leftCount, rightCount);
@@ -551,10 +587,9 @@ window.StatementReader = (() => {
     }
 
     if (bestSplitX === null) {
-      return groupItemsIntoLines(valid, 0);
+      return singleColLines;
     }
 
-    // Separate full-width top/bottom banners from left & right columns
     const leftItems = [];
     const rightItems = [];
     for (const it of valid) {
@@ -565,10 +600,18 @@ window.StatementReader = (() => {
       else rightItems.push(it);
     }
 
-    return [
+    const twoColLines = [
       ...groupItemsIntoLines(leftItems, 0),
       ...groupItemsIntoLines(rightItems, 1),
     ];
+
+    // Final safety guarantee: never adopt a 2-column split if it recognizes fewer purchases than single-column!
+    const singleValid = countValidPurchaseLines(singleColLines);
+    const twoValid = countValidPurchaseLines(twoColLines);
+    if (twoValid >= singleValid && twoValid > 0) {
+      return twoColLines;
+    }
+    return singleColLines;
   }
 
   function summarizeHolders(rows) {
@@ -591,12 +634,7 @@ window.StatementReader = (() => {
     return [...map.values()];
   }
 
-  // Parse an ordered list of extracted lines ({text, y, col} or plain strings)
-  function parseLines(rawLines, month) {
-    const lines = rawLines.map((l, idx) =>
-      typeof l === 'string' ? { text: l.trim(), y: 800 - idx * 12, col: 0 } : l,
-    );
-
+  function runParsePass(lines, month, respectIgnoredSections) {
     // Pre-pass: build map of cardLast4 -> holderName from any summary/header line in the document
     const last4ToHolder = new Map();
     for (const l of lines) {
@@ -619,20 +657,22 @@ window.StatementReader = (() => {
     let pending = null; // { text, y, col, linesCount }
 
     for (const lineObj of lines) {
-      const text = String(lineObj.text || '').trim();
+      const text = String(lineObj.text || '').trim().replace(/^[•·▪▫►▶–—]\s*/, '');
       if (!text) continue;
 
-      // 1. Check section transitions (e.g. "Próximas faturas", "Limites de crédito", "Lançamentos atuais")
-      const sec = detectSectionChange(text);
-      if (sec === 'ignore') {
-        ignoredSection = true;
-        pending = null;
-        continue;
-      }
-      if (sec === 'active') {
-        ignoredSection = false;
-        pending = null;
-        continue;
+      // 1. Check section transitions (e.g. "Próximas faturas" vs "Lançamentos atuais")
+      if (respectIgnoredSections) {
+        const sec = detectSectionChange(text);
+        if (sec === 'ignore') {
+          ignoredSection = true;
+          pending = null;
+          continue;
+        }
+        if (sec === 'active') {
+          ignoredSection = false;
+          pending = null;
+          continue;
+        }
       }
 
       // 2. Check cardholder / additional-card header (also re-activates transactions section if it's a card block!)
@@ -644,8 +684,6 @@ window.StatementReader = (() => {
         if (enriched.cardLast4 && enriched.holderName && !last4ToHolder.has(enriched.cardLast4)) {
           last4ToHolder.set(enriched.cardLast4, enriched);
         }
-        // Summary rows ending with a monetary total (e.g. "MARCELLY •••• 8765 R$ 90,00") only feed last4ToHolder;
-        // real section headers (no trailing money) set currentHolder and activate transactions parsing.
         if (!moneyEndPattern.test(text)) {
           currentHolder = enriched;
           ignoredSection = false;
@@ -657,7 +695,7 @@ window.StatementReader = (() => {
       if (ignoredSection) continue;
 
       // 3. Flush pending if column changed or vertical distance is too large (different block!)
-      if (pending && (pending.col !== lineObj.col || Math.abs(pending.y - lineObj.y) > 18)) {
+      if (pending && (pending.col !== lineObj.col || Math.abs(pending.y - lineObj.y) > 22)) {
         skipped++;
         pending = null;
       }
@@ -679,9 +717,9 @@ window.StatementReader = (() => {
       const combined = pending ? `${pending.text} ${text}` : text;
 
       if (!moneyEndPattern.test(combined)) {
-        // Allow at most 1 wrapped continuation line (total 2 lines) within 18pt vertical spacing
+        // Allow up to 2 wrapped continuation lines (total 3 lines) within 22pt vertical spacing
         const nextCount = pending ? pending.linesCount + 1 : 1;
-        if (nextCount <= 2 && combined.length < 130 && !isIgnoredDescription(combined.replace(datePattern, '').trim())) {
+        if (nextCount <= 3 && combined.length < 160 && !isIgnoredDescription(combined.replace(datePattern, '').trim())) {
           pending = { text: combined, y: lineObj.y, col: lineObj.col, linesCount: nextCount };
         } else {
           skipped++;
@@ -693,7 +731,6 @@ window.StatementReader = (() => {
       pending = null;
       const row = parsePdfLine(combined, month, currentHolder);
       if (row) {
-        // Always prioritize cardLast4 -> holderName lookup when mapped in statement
         if (row.cardLast4 && last4ToHolder.has(row.cardLast4)) {
           const info = last4ToHolder.get(row.cardLast4);
           if (!row.holderName || row.cardLast4 !== currentHolder?.cardLast4) {
@@ -709,6 +746,20 @@ window.StatementReader = (() => {
 
     if (pending) skipped++;
     return { rows, skipped, holders: summarizeHolders(rows) };
+  }
+
+  // Parse an ordered list of extracted lines ({text, y, col} or plain strings)
+  function parseLines(rawLines, month) {
+    const lines = rawLines.map((l, idx) =>
+      typeof l === 'string' ? { text: l.trim(), y: 800 - idx * 12, col: 0 } : l,
+    );
+
+    const primary = runParsePass(lines, month, true);
+    if (primary.rows.length > 0) return primary;
+
+    // Fallback safety net: if section filtering dropped everything, retry without section-ignoring
+    // (still filtering out Limite de saque, totals, payments, etc. via isIgnoredDescription)
+    return runParsePass(lines, month, false);
   }
 
   async function loadPdfJs() {
@@ -736,11 +787,15 @@ window.StatementReader = (() => {
     };
     const pdf = await request.promise;
     const allLines = [];
+    let rawTextLength = 0;
     try {
       for (let n = 1; n <= pdf.numPages; n++) {
         const page = await pdf.getPage(n);
         const viewport = page.getViewport({ scale: 1 });
         const { items } = await page.getTextContent();
+        for (const it of items) {
+          if (it.str) rawTextLength += it.str.trim().length;
+        }
         const pageLines = extractPageLines(items, viewport?.width || 595);
         // Offset col by page so pending lines never merge across pages
         for (const l of pageLines) {
@@ -751,7 +806,12 @@ window.StatementReader = (() => {
     } finally {
       await pdf.destroy();
     }
-    return parseLines(allLines, month);
+    const parsed = parseLines(allLines, month);
+    return {
+      ...parsed,
+      rawTextLength,
+      lineCount: allLines.length,
+    };
   }
 
   async function read(file, month) {

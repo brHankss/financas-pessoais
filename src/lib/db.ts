@@ -222,7 +222,7 @@ export async function loadFullState(db: D1Database): Promise<FinancialState> {
     id: String(r.id),
     name: String(r.name),
     institution: String(r.institution || 'Manual'),
-    last4: String(r.last4 || '0000'),
+    last4: String(r.last4 || ''),
     limit: Number(r.credit_limit) || 0,
     closeDay: Number(r.close_day) || 1,
     dueDay: Number(r.due_day) || 10,
@@ -424,7 +424,7 @@ export async function saveFullState(db: D1Database, state: FinancialState): Prom
     stmts.push(
       db.prepare(
         'INSERT INTO cards (id, name, institution, last4, credit_limit, close_day, due_day, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(c.id, c.name, c.institution || 'Manual', c.last4 || '0000', Number(c.limit) || 0, Number(c.closeDay) || 1, Number(c.dueDay) || 10, idx + 1)
+      ).bind(c.id, c.name, c.institution || 'Manual', c.last4 || '', Number(c.limit) || 0, Number(c.closeDay) || 1, Number(c.dueDay) || 10, idx + 1)
     );
   });
 
