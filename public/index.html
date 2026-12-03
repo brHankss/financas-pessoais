@@ -127,6 +127,7 @@
         <div class="w-6 h-px bg-zinc-200 dark:bg-zinc-800 my-1"></div>
         <button type="button" data-view="dashboard" title="Resumo" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></button>
         <button type="button" data-view="cash" title="Caixa e calendário" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="calendar-clock" class="w-4 h-4"></i></button>
+        <button type="button" data-view="settlement" title="Prestação de contas" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="receipt-text" class="w-4 h-4"></i></button>
         <button type="button" data-view="receivables" title="Recebíveis" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="hand-coins" class="w-4 h-4"></i></button>
         <button type="button" data-view="cards" title="Cartões e rateio" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="credit-card" class="w-4 h-4"></i></button>
         <button type="button" data-view="transactions" title="Extrato e rendas" class="rail-btn w-9 h-9 rounded-xl flex items-center justify-center text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"><i data-lucide="arrow-left-right" class="w-4 h-4"></i></button>
@@ -165,6 +166,10 @@
         <button type="button" data-view="cash" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
           <span class="flex items-center gap-2.5"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Caixa e calendário</span>
           <span id="side-cnt-cash" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 tabular-nums">0</span>
+        </button>
+        <button type="button" data-view="settlement" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="receipt-text" class="w-4 h-4"></i>Prestação de contas</span>
+          <span id="side-cnt-settle" class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-violet-50 dark:bg-violet-500/15 text-violet-700 dark:text-violet-300 tabular-nums">0</span>
         </button>
         <button type="button" data-view="receivables" class="nav-btn w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition">
           <span class="flex items-center gap-2.5"><i data-lucide="hand-coins" class="w-4 h-4"></i>Recebíveis</span>
@@ -509,6 +514,105 @@
             </div>
           </section>
 
+          <!-- VIEW: SETTLEMENT / ACCOUNTABILITY (MANUAL PER-PERSON ENTRY) -->
+          <section id="view-settlement" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold">Prestação de contas por pessoa</h2>
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">Lance manualmente o que cada pessoa deve (cartão ou avulso), dê check ao receber direto no caixa e gere a prestação de contas consolidada com tudo que você já tem.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="settle-btn-new-person" class="h-9 px-3 rounded-xl border hairline bg-white dark:bg-[#1B1E28] hover:bg-zinc-50 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5 text-blue-600"></i>
+                  <span>+ Pessoa</span>
+                </button>
+                <button type="button" id="btn-copy-global-statement" class="h-9 px-3.5 rounded-xl bg-zinc-900 dark:bg-blue-600 hover:opacity-90 text-white text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                  <span>Prestação geral</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Consolidated KPIs: what people owe + everything you already have -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Falta receber das pessoas</p>
+                <p id="st-kpi-open" class="text-xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">R$ 0,00</p>
+                <p id="st-kpi-open-sub" class="text-[11px] text-zinc-400">Cartão: R$ 0,00 · Recebíveis: R$ 0,00</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Já recebido</p>
+                <p id="st-kpi-paid" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">R$ 0,00</p>
+                <p id="st-kpi-paid-sub" class="text-[11px] text-zinc-400">0 pessoa(s) quitada(s)</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Você já tem hoje</p>
+                <p id="st-kpi-have" class="text-xl font-extrabold tabular-nums">R$ 0,00</p>
+                <p id="st-kpi-have-sub" class="text-[11px] text-zinc-400">Contas: R$ 0,00 · Invest.: R$ 0,00</p>
+              </div>
+              <div class="card rounded-2xl p-4 space-y-1 border-blue-200 dark:border-blue-500/30">
+                <p class="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">Seu caixa + tudo a receber</p>
+                <p id="st-kpi-final" class="text-xl font-extrabold text-blue-600 dark:text-blue-400 tabular-nums">R$ 0,00</p>
+                <p id="st-kpi-final-sub" class="text-[11px] text-zinc-400">Após faturas/contas do mês: R$ 0,00</p>
+              </div>
+            </div>
+
+            <!-- Rapid Manual Entry Form -->
+            <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">Lançar valor que alguém te deve</h3>
+                  <p class="text-[11px] text-zinc-400">Basta escolher a pessoa e o valor. Entra automaticamente na fatura do mês ou nos recebíveis e já compõe a prestação de contas.</p>
+                </div>
+                <button type="button" id="qd-toggle-inline-person" class="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline">+ Cadastrar pessoa rápida</button>
+              </div>
+
+              <div id="qd-inline-person-box" class="hidden p-3 rounded-xl bg-zinc-50 dark:bg-[#1B1E28] border hairline flex flex-wrap items-center gap-2">
+                <input id="qd-new-person-name" type="text" placeholder="Nome (ex.: Marcelly, Sogra, Açougue)" class="flex-1 min-w-[160px] h-9 px-3 rounded-xl border hairline bg-white dark:bg-[#12141B] text-xs" />
+                <select id="qd-new-person-role" class="h-9 px-2.5 rounded-xl border hairline bg-white dark:bg-[#12141B] text-xs">
+                  <option value="Família">Família</option>
+                  <option value="Dependente">Dependente</option>
+                  <option value="Negócio">Negócio</option>
+                  <option value="Amigo / Outro">Amigo / Outro</option>
+                </select>
+                <button type="button" id="qd-save-new-person" class="h-9 px-3.5 rounded-xl bg-blue-600 text-white text-xs font-semibold">Salvar pessoa</button>
+                <button type="button" id="qd-cancel-new-person" class="h-9 px-2.5 rounded-xl border hairline text-xs">Cancelar</button>
+              </div>
+
+              <form id="form-quick-debt" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-3">
+                  <label for="qd-person" class="block text-[11px] text-zinc-400 mb-1">Pessoa</label>
+                  <select id="qd-person" required class="w-full h-10 px-2.5 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-semibold"></select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="qd-amount" class="block text-[11px] text-zinc-400 mb-1">Valor (R$)</label>
+                  <input id="qd-amount" type="number" step="0.01" min="0.01" required placeholder="0,00" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-sm font-bold" />
+                </div>
+                <div class="sm:col-span-3">
+                  <label for="qd-desc" class="block text-[11px] text-zinc-400 mb-1">Descrição (opcional)</label>
+                  <input id="qd-desc" type="text" placeholder="Ex.: Mercado, Fatura, Empréstimo" class="w-full h-10 px-3 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="qd-target" class="block text-[11px] text-zinc-400 mb-1">Onde lançar</label>
+                  <select id="qd-target" class="w-full h-10 px-2.5 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs"></select>
+                </div>
+                <div class="sm:col-span-1" id="qd-inst-wrap">
+                  <label for="qd-inst" class="block text-[11px] text-zinc-400 mb-1">Parc.</label>
+                  <input id="qd-inst" type="number" min="1" max="48" value="1" class="w-full h-10 px-2 rounded-xl border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-bold text-center" />
+                </div>
+                <div class="sm:col-span-1">
+                  <button type="submit" class="w-full h-10 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold flex items-center justify-center gap-1" title="Adicionar valor">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span class="sm:hidden">Adicionar</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Per-person accountability cards -->
+            <div id="settlement-people-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+          </section>
+
           <!-- VIEW: CARDS & SPLITS -->
           <section id="view-cards" class="hidden space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -516,7 +620,8 @@
                 <h2 class="text-base font-bold">Cartões de crédito e rateio</h2>
                 <p class="text-xs text-zinc-500 dark:text-zinc-400">Total focado apenas nas compras e parcelas da fatura do mês selecionado, com rateio por pessoa.</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-view="settlement" class="h-9 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold">Prestação de contas (manual)</button>
                 <button type="button" id="cards-btn-settle" class="h-9 px-3 rounded-xl border hairline bg-white dark:bg-[#1B1E28] text-xs font-semibold">Registrar acerto</button>
                 <button type="button" id="cards-btn-new" class="h-9 px-3 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ Compra no cartão</button>
               </div>
@@ -534,17 +639,20 @@
                   </div>
                   <span id="card-detail-total" class="text-sm font-extrabold tabular-nums">R$ 0,00</span>
                 </div>
-                <div id="card-pdf-dropzone" class="pdf-dropzone mb-3" role="button" tabindex="0" aria-label="Enviar fatura em PDF para dividir gastos por pessoa">
-                  <div class="min-w-0">
-                    <p class="text-xs font-bold">Enviar fatura em PDF (ou CSV) e dividir por pessoa</p>
-                    <p class="text-[11px] text-zinc-500">Clique ou arraste o arquivo da fatura aqui para separar os gastos de cada pessoa antes de salvar.</p>
+                <details class="mb-3">
+                  <summary class="text-xs font-semibold text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 cursor-pointer py-1">Importar fatura em PDF ou CSV (opcional)</summary>
+                  <div id="card-pdf-dropzone" class="pdf-dropzone mt-2" role="button" tabindex="0" aria-label="Enviar fatura em PDF para dividir gastos por pessoa">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold">Enviar fatura em PDF (ou CSV) e dividir por pessoa</p>
+                      <p class="text-[11px] text-zinc-500">Clique ou arraste o arquivo da fatura aqui para separar os gastos de cada pessoa antes de salvar.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" class="bill-btn bill-primary" id="read-statement">Enviar fatura PDF</button>
+                      <button type="button" class="bill-btn" id="bill-new-person">+ Pessoa</button>
+                    </div>
+                    <input hidden type="file" accept=".pdf,.csv,application/pdf,text/csv" id="statement-file">
                   </div>
-                  <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" class="bill-btn bill-primary" id="read-statement">Enviar fatura PDF</button>
-                    <button type="button" class="bill-btn" id="bill-new-person">+ Pessoa</button>
-                  </div>
-                  <input hidden type="file" accept=".pdf,.csv,application/pdf,text/csv" id="statement-file">
-                </div>
+                </details>
                 <p id="pdf-status" role="status" class="text-sm mb-2"></p>
                 <div id="card-items-list" class="divide-y hairline"></div>
                 <details class="forecast" id="card-forecast"><summary>Previsão das próximas faturas</summary><ul></ul></details>
@@ -1031,8 +1139,8 @@
             <h4 class="text-xs font-bold">Resumo de terceiros</h4>
             <p id="right-recap-text" class="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">Acompanhe valores a receber no cartão.</p>
             <div class="flex items-center gap-2 pt-1">
-              <button type="button" data-view="cards" class="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-blue-600 text-white text-[11px] font-semibold">Abrir rateio</button>
-              <button type="button" data-view="investments" class="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-800 text-[11px] font-semibold">Simular anos</button>
+              <button type="button" data-view="settlement" class="px-3 py-1.5 rounded-lg bg-zinc-900 dark:bg-blue-600 text-white text-[11px] font-semibold">Prestação de contas</button>
+              <button type="button" data-view="cash" class="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-zinc-800 text-[11px] font-semibold">Abrir caixa</button>
             </div>
           </div>
         </aside>
@@ -1044,9 +1152,9 @@
   <nav id="mobile-nav" aria-label="Navegação principal" class="md:hidden fixed bottom-0 inset-x-0 z-30 h-14 border-t hairline bg-white/95 dark:bg-[#12141B]/95 backdrop-blur grid grid-cols-6 text-[10px] font-medium">
     <button type="button" data-view="dashboard" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Resumo</button>
     <button type="button" data-view="cash" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Caixa</button>
+    <button type="button" data-view="settlement" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="receipt-text" class="w-4 h-4"></i>Acertos</button>
     <button type="button" data-view="receivables" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="hand-coins" class="w-4 h-4"></i>Receb.</button>
     <button type="button" data-view="cards" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="credit-card" class="w-4 h-4"></i>Cartões</button>
-    <button type="button" data-view="investments" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="trending-up" class="w-4 h-4"></i>Invest.</button>
     <button type="button" data-view="settings" class="flex flex-col items-center justify-center gap-0.5 text-zinc-500"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i>Mais</button>
   </nav>
 
@@ -1786,7 +1894,7 @@
 
       function setView(v) {
         currentView = v;
-        ['dashboard', 'cash', 'receivables', 'cards', 'transactions', 'investments', 'market', 'imports', 'settings'].forEach((id) => {
+        ['dashboard', 'cash', 'settlement', 'receivables', 'cards', 'transactions', 'investments', 'market', 'imports', 'settings'].forEach((id) => {
           const el = document.getElementById(`view-${id}`);
           if (el) el.classList.toggle('hidden', id !== v);
         });
@@ -1799,6 +1907,7 @@
         const titles = {
           dashboard: 'Resumo geral',
           cash: 'Caixa e calendário',
+          settlement: 'Prestação de contas',
           receivables: 'Recebíveis',
           cards: 'Cartões e rateio',
           transactions: 'Extrato e rendas',
@@ -2332,6 +2441,451 @@
           : '<p class="py-8 text-xs text-zinc-400 text-center">Nenhum recebível encontrado neste filtro. Clique em "Novo recebível" para cadastrar empréstimos ou valores a receber.</p>';
       }
 
+      function ensureDefaultCard() {
+        const active = allCards();
+        if (active.length) return active[0];
+        const card = {
+          id: 'card_principal',
+          name: 'Cartão principal',
+          institution: 'Manual',
+          last4: '',
+          limit: 0,
+          closeDay: 1,
+          dueDay: 10,
+        };
+        state.cards.push(card);
+        selectedCardId = card.id;
+        return card;
+      }
+
+      function getPersonLinkedReceivables(person) {
+        const nameLow = String(person?.name || '').trim().toLowerCase();
+        return state.receivables.filter((r) => {
+          if (r.personId && r.personId === person.id) return true;
+          if (nameLow && String(r.debtorName || '').trim().toLowerCase() === nameLow) return true;
+          return false;
+        });
+      }
+
+      function computePersonFullAccountability(person, mKey) {
+        const ledger = computePersonLedger(person.id, mKey);
+        const linkedRecv = getPersonLinkedReceivables(person);
+        const openRecv = linkedRecv.filter((r) => r.status !== 'paid');
+        const extraTotal = openRecv.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        const extraReceived = openRecv.reduce((s, r) => s + (Number(r.receivedAmount) || 0), 0);
+        const extraRemaining = openRecv.reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+        const extraPaidInMonth = linkedRecv
+          .filter((r) => r.status === 'paid' && ((r.paidAt || '').startsWith(mKey) || (r.expectedDate || '').startsWith(mKey)))
+          .reduce((s, r) => s + (Number(r.receivedAmount) || Number(r.amount) || 0), 0);
+
+        const cardCharge = ledger.charge / 100;
+        const cardReceived = ledger.received / 100;
+        const cardRemaining = Math.max(0, ledger.remaining) / 100;
+
+        return {
+          ledger,
+          cardItems: ledger.items,
+          events: ledger.events,
+          cardCharge,
+          cardReceived,
+          cardRemaining,
+          openRecv,
+          extraTotal,
+          extraReceived: extraReceived + extraPaidInMonth,
+          extraRemaining,
+          totalCharge: Math.round((cardCharge + extraRemaining + extraReceived) * 100) / 100,
+          totalReceived: Math.round((cardReceived + extraReceived + extraPaidInMonth) * 100) / 100,
+          totalRemaining: Math.round((cardRemaining + extraRemaining) * 100) / 100,
+        };
+      }
+
+      function addQuickDebt({ personId, amount, description, target, installments = 1 }) {
+        const person = state.people.find((p) => p.id === personId);
+        const val = Math.round((Number(amount) || 0) * 100) / 100;
+        if (!person || val <= 0) return false;
+        const mKey = getMonth();
+        const desc = String(description || '').trim();
+
+        if (target === '__receivable__') {
+          state.receivables.unshift({
+            id: `rv_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            debtorName: person.name,
+            personId: person.id,
+            description: desc || 'Valor a receber',
+            kind: 'Empréstimo',
+            amount: val,
+            receivedAmount: 0,
+            expectedDate: `${mKey}-15`,
+            accountId: null,
+            status: 'open',
+            paidAt: null,
+            note: '',
+          });
+          saveState();
+          populateSelects();
+          renderAll();
+          showToast(`${fmtBRL(val)} lançado em recebíveis para ${person.name}.`);
+          return true;
+        }
+
+        let cardId = target && allCards().some((c) => c.id === target) ? target : ensureDefaultCard().id;
+        const inst = Math.max(1, Math.min(48, Math.floor(Number(installments) || 1)));
+        const totalCents = Math.round(val * 100) * inst;
+        state.cardPurchases.unshift({
+          id: `cp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          cardId,
+          date: `${mKey}-10`,
+          startMonth: mKey,
+          description: desc || `Fatura ${getCard(cardId).name}`,
+          category: 'Compras',
+          totalCents,
+          installments: inst,
+          splits: [{ personId: person.id, cents: totalCents }],
+          source: 'manual',
+        });
+        saveState();
+        populateSelects();
+        renderAll();
+        showToast(inst > 1
+          ? `${fmtBRL(val)}/mês (${inst}x) lançado para ${person.name}.`
+          : `${fmtBRL(val)} lançado para ${person.name}.`);
+        return true;
+      }
+
+      function receivePersonFull(personId, mKey) {
+        const person = state.people.find((p) => p.id === personId);
+        if (!person) return;
+        const accData = computePersonFullAccountability(person, mKey);
+        if (accData.totalRemaining <= 0.004) {
+          showToast(`${person.name} já está quitado(a)!`);
+          return;
+        }
+
+        let totalCredited = 0;
+        let targetAcc = null;
+
+        // 1. Settle remaining card balance for this month
+        if (accData.cardRemaining > 0.004) {
+          const cardCents = Math.round(accData.cardRemaining * 100);
+          targetAcc = applyBalanceDelta(null, cardCents / 100);
+          state.personEvents.unshift({
+            id: `ev_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            personId: person.id,
+            month: mKey,
+            type: 'repayment',
+            cents: cardCents,
+            date: todayIso(),
+            accountId: targetAcc.id,
+            note: 'Recebido na prestação de contas',
+          });
+          totalCredited += cardCents / 100;
+        }
+
+        // 2. Settle any open extra receivables linked to this person
+        for (const r of accData.openRecv) {
+          const total = Number(r.amount) || 0;
+          const rec = Number(r.receivedAmount) || 0;
+          const rem = Math.max(0, Math.round((total - rec) * 100) / 100);
+          if (rem > 0.004) {
+            targetAcc = applyBalanceDelta(r.accountId || targetAcc?.id || null, rem);
+            if (!r.accountId) r.accountId = targetAcc.id;
+            r.receivedAmount = total;
+            r.status = 'paid';
+            r.paidAt = todayIso();
+            totalCredited += rem;
+          }
+        }
+
+        saveState();
+        populateSelects();
+        renderAll();
+        showToast(`+${fmtBRL(totalCredited)} recebido de ${person.name} e somado em ${targetAcc?.name || 'Caixa'}!`);
+      }
+
+      function deletePersonEvent(eventId) {
+        const idx = state.personEvents.findIndex((e) => e.id === eventId);
+        if (idx < 0) return;
+        const ev = state.personEvents[idx];
+        if ((ev.type === 'repayment' || ev.type === 'advance') && ev.accountId) {
+          applyBalanceDelta(ev.accountId, -(Number(ev.cents) || 0) / 100);
+        }
+        state.personEvents.splice(idx, 1);
+        saveState();
+        renderAll();
+        showToast('Recebimento estornado e saldo ajustado.');
+      }
+
+      function buildPersonAccountabilityText(person, mKey) {
+        const d = computePersonFullAccountability(person, mKey);
+        const lines = [
+          `*Prestação de contas — ${person.name} (${monthLabel(mKey)})*`,
+          '',
+        ];
+        if (d.cardItems.length) {
+          lines.push('📌 *Cartão no mês:*');
+          d.cardItems.forEach((it) => {
+            const cardName = getCard(it.cardId).name;
+            const instTxt = it.installmentsTotal > 1 ? ` (${it.installmentNumber}/${it.installmentsTotal})` : '';
+            lines.push(`• ${it.description}${instTxt} [${cardName}]: ${fmtCents(it.personCents)}`);
+          });
+          lines.push(`Subtotal cartão: ${fmtBRL(d.cardCharge)}`);
+          lines.push('');
+        }
+        if (d.openRecv.length) {
+          lines.push('📌 *Outros valores / Empréstimos:*');
+          d.openRecv.forEach((r) => {
+            const rem = Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0));
+            const partTxt = Number(r.receivedAmount) > 0 ? ` (já pago ${fmtBRL(r.receivedAmount)} de ${fmtBRL(r.amount)})` : '';
+            lines.push(`• ${r.description} (${r.kind}): ${fmtBRL(rem)}${partTxt}`);
+          });
+          lines.push(`Subtotal outros: ${fmtBRL(d.extraRemaining)}`);
+          lines.push('');
+        }
+        if (!d.cardItems.length && !d.openRecv.length) {
+          lines.push('Sem lançamentos em aberto neste mês.');
+          lines.push('');
+        }
+        if (d.cardReceived > 0 || d.ledger.refunds > 0) {
+          lines.push(`✅ Já recebido/estornado: ${fmtBRL(d.cardReceived + d.ledger.refunds / 100)}`);
+        }
+        lines.push(`💰 *Total a acertar: ${fmtBRL(d.totalRemaining)}*`);
+        return lines.join('\n');
+      }
+
+      function buildGlobalAccountabilityText(mKey) {
+        const others = state.people.filter((p) => !p.isOwner);
+        const accountsCash = cashAccounts().reduce((s, a) => s + a.balance, 0);
+        const totalInv = portfolio().reduce((s, i) => s + i.gross, 0);
+        const alreadyHave = accountsCash + totalInv;
+
+        const linkedRecvIds = new Set();
+        const lines = [
+          `*Prestação de contas geral — ${monthLabel(mKey)}*`,
+          '',
+          '👥 *A receber por pessoa:*',
+        ];
+
+        let totalPending = 0;
+        others.forEach((p) => {
+          const d = computePersonFullAccountability(p, mKey);
+          d.openRecv.forEach((r) => linkedRecvIds.add(r.id));
+          totalPending += d.totalRemaining;
+          const status = d.totalRemaining > 0.004 ? fmtBRL(d.totalRemaining) : 'Quitado ✓';
+          lines.push(`• ${p.name}: ${status}`);
+        });
+
+        const unlinkedOpen = state.receivables.filter((r) => r.status !== 'paid' && !linkedRecvIds.has(r.id));
+        unlinkedOpen.forEach((r) => {
+          const rem = Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0));
+          totalPending += rem;
+          lines.push(`• ${r.debtorName} (${r.description}): ${fmtBRL(rem)}`);
+        });
+
+        const pendingOut = getMonthCashEvents(mKey)
+          .filter((e) => e.kind === 'expense' && !e.settled)
+          .reduce((s, e) => s + e.amount, 0);
+
+        lines.push('');
+        lines.push(`📥 Total a receber de terceiros: ${fmtBRL(totalPending)}`);
+        lines.push(`🏦 Você já tem hoje (Contas + Invest.): ${fmtBRL(alreadyHave)} (Contas ${fmtBRL(accountsCash)} + Invest. ${fmtBRL(totalInv)})`);
+        lines.push(`✨ Caixa + tudo a receber: ${fmtBRL(alreadyHave + totalPending)}`);
+        if (pendingOut > 0) {
+          lines.push(`📤 Faturas e contas pendentes no mês: -${fmtBRL(pendingOut)}`);
+          lines.push(`✅ Saldo líquido final: ${fmtBRL(alreadyHave + totalPending - pendingOut)}`);
+        }
+        return lines.join('\n');
+      }
+
+      function renderSettlementView() {
+        const mKey = getMonth();
+        const others = state.people.filter((p) => !p.isOwner);
+        const accountsCash = cashAccounts().reduce((s, a) => s + a.balance, 0);
+        const totalInv = portfolio().reduce((s, i) => s + i.gross, 0);
+        const alreadyHave = accountsCash + totalInv;
+
+        const linkedRecvIds = new Set();
+        let sumCardOpen = 0;
+        let sumExtraOpen = 0;
+        let sumReceived = 0;
+        let settledPeopleCount = 0;
+
+        const peopleCards = others.map((p) => {
+          const d = computePersonFullAccountability(p, mKey);
+          d.openRecv.forEach((r) => linkedRecvIds.add(r.id));
+          sumCardOpen += d.cardRemaining;
+          sumExtraOpen += d.extraRemaining;
+          sumReceived += d.totalReceived;
+          if (d.totalRemaining <= 0.004 && (d.totalCharge > 0 || d.totalReceived > 0)) settledPeopleCount++;
+          return { person: p, data: d };
+        });
+
+        const unlinkedOpen = state.receivables.filter((r) => r.status !== 'paid' && !linkedRecvIds.has(r.id));
+        const unlinkedSum = unlinkedOpen.reduce((s, r) => s + Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0)), 0);
+        sumExtraOpen += unlinkedSum;
+
+        const totalOpen = Math.round((sumCardOpen + sumExtraOpen) * 100) / 100;
+        const totalAfterRecv = alreadyHave + totalOpen;
+        const pendingOut = getMonthCashEvents(mKey)
+          .filter((e) => e.kind === 'expense' && !e.settled)
+          .reduce((s, e) => s + e.amount, 0);
+        const netAfterBills = totalAfterRecv - pendingOut;
+
+        document.getElementById('st-kpi-open').textContent = fmtBRL(totalOpen);
+        document.getElementById('st-kpi-open-sub').textContent = `Cartão: ${fmtBRL(sumCardOpen)} · Recebíveis: ${fmtBRL(sumExtraOpen)}`;
+        document.getElementById('st-kpi-paid').textContent = fmtBRL(sumReceived);
+        document.getElementById('st-kpi-paid-sub').textContent = `${settledPeopleCount} de ${others.length} pessoa(s) quitada(s)`;
+        document.getElementById('st-kpi-have').textContent = fmtBRL(alreadyHave);
+        document.getElementById('st-kpi-have-sub').textContent = `Contas: ${fmtBRL(accountsCash)} · Invest.: ${fmtBRL(totalInv)}`;
+        document.getElementById('st-kpi-final').textContent = fmtBRL(totalAfterRecv);
+        document.getElementById('st-kpi-final-sub').textContent = pendingOut > 0
+          ? `Após faturas/contas do mês (${fmtBRL(pendingOut)}): ${fmtBRL(netAfterBills)}`
+          : 'Sem faturas/contas pendentes no mês';
+
+        const grid = document.getElementById('settlement-people-grid');
+        if (!peopleCards.length && !unlinkedOpen.length) {
+          grid.innerHTML = `
+            <div class="lg:col-span-2 card rounded-2xl p-8 text-center space-y-3">
+              <p class="text-sm font-bold">Nenhuma pessoa cadastrada ainda</p>
+              <p class="text-xs text-zinc-500">Cadastre as pessoas que compartilham gastos ou te devem valores (ex.: Marcelly, Sogra, Açougue) e comece a lançar os valores manualmente.</p>
+              <button type="button" id="st-empty-add-person" class="h-9 px-4 rounded-xl bg-blue-600 text-white text-xs font-semibold">+ Cadastrar primeira pessoa</button>
+            </div>
+          `;
+          document.getElementById('st-empty-add-person')?.addEventListener('click', () => {
+            document.getElementById('qd-inline-person-box')?.classList.remove('hidden');
+            document.getElementById('qd-new-person-name')?.focus();
+          });
+          return;
+        }
+
+        const cardsHtml = peopleCards.map(({ person: p, data: d }) => {
+          const hasOpen = d.totalRemaining > 0.004;
+          const itemsRows = [
+            ...d.cardItems.map((it) => `
+              <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <p class="font-semibold truncate">${esc(it.description)}${it.installmentsTotal > 1 ? ` <span class="text-zinc-400 font-normal">(${it.installmentNumber}/${it.installmentsTotal})</span>` : ''}</p>
+                  <p class="text-[10px] text-zinc-400">${esc(getCard(it.cardId).name)} · ${fmtDate(it.date)}${it.isSplit ? ' · Rateado' : ''}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="font-bold tabular-nums">${fmtCents(it.personCents)}</span>
+                  <button type="button" data-del-purchase="${esc(it.purchaseId)}" title="Remover item" class="p-1 text-zinc-400 hover:text-rose-500">&times;</button>
+                </div>
+              </div>
+            `),
+            ...d.openRecv.map((r) => {
+              const rem = Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0));
+              return `
+                <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <p class="font-semibold truncate">${esc(r.description)}</p>
+                      <span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">${esc(r.kind || 'Recebível')}</span>
+                    </div>
+                    <p class="text-[10px] text-zinc-400">Previsto ${fmtDate(r.expectedDate)}${Number(r.receivedAmount) > 0 ? ` · Já pago ${fmtBRL(r.receivedAmount)}` : ''}</p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="font-bold tabular-nums text-amber-600 dark:text-amber-400">${fmtBRL(rem)}</span>
+                    <button type="button" data-recv-del="${esc(r.id)}" title="Remover recebível" class="p-1 text-zinc-400 hover:text-rose-500">&times;</button>
+                  </div>
+                </div>
+              `;
+            }),
+          ].join('');
+
+          const eventsHtml = d.events.length
+            ? `<div class="pt-2 border-t hairline space-y-1">
+                 <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Acertos registrados no mês</p>
+                 ${d.events.map((ev) => `
+                   <div class="flex items-center justify-between text-[11px] text-emerald-600 dark:text-emerald-400">
+                     <span class="truncate">✓ ${ev.type === 'refund' ? 'Estorno' : 'Recebido'} (${fmtDate(ev.date)})${ev.note ? ' · ' + esc(ev.note) : ''}</span>
+                     <span class="flex items-center gap-1.5 shrink-0 font-bold tabular-nums">
+                       +${fmtCents(ev.cents)}
+                       <button type="button" data-del-person-event="${esc(ev.id)}" title="Desfazer recebimento" class="text-zinc-400 hover:text-rose-500 font-normal">&times;</button>
+                     </span>
+                   </div>
+                 `).join('')}
+               </div>`
+            : '';
+
+          return `
+            <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3 ${!hasOpen && (d.totalCharge > 0 || d.totalReceived > 0) ? 'border-emerald-200 dark:border-emerald-500/30' : ''}">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-sm font-bold">${esc(p.name)}</h3>
+                      <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-500 dark:text-zinc-300">${esc(p.role || 'Pessoa')}</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5">
+                      Cartão: ${fmtBRL(d.cardCharge)} · Outros: ${fmtBRL(d.extraRemaining)} · Recebido: ${fmtBRL(d.totalReceived)}
+                    </p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-base font-extrabold tabular-nums ${hasOpen ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${fmtBRL(d.totalRemaining)}</p>
+                    <p class="text-[10px] font-semibold ${hasOpen ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${hasOpen ? 'Falta receber' : 'Quitado ✓'}</p>
+                  </div>
+                </div>
+
+                <div class="divide-y hairline max-h-52 overflow-y-auto">
+                  ${itemsRows || '<p class="py-3 text-xs text-zinc-400 text-center">Nenhum valor lançado neste mês.</p>'}
+                </div>
+
+                ${eventsHtml}
+              </div>
+
+              <div class="space-y-2.5 pt-2 border-t hairline">
+                <form class="flex items-center gap-1.5" data-inline-debt-form="${esc(p.id)}">
+                  <input type="text" name="desc" placeholder="Adicionar item (opcional)..." class="flex-1 min-w-0 h-8 px-2.5 rounded-lg border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs" />
+                  <input type="number" name="amount" step="0.01" min="0.01" required placeholder="R$ 0,00" class="w-24 h-8 px-2 rounded-lg border hairline bg-zinc-50 dark:bg-[#1B1E28] text-xs font-bold tabular-nums" />
+                  <button type="submit" class="h-8 px-2.5 rounded-lg bg-zinc-900 dark:bg-blue-600 text-white text-xs font-bold shrink-0" title="Adicionar valor para ${esc(p.name)}">+</button>
+                </form>
+
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${hasOpen ? `<button type="button" data-settle-receive-all="${esc(p.id)}" class="h-8 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold">✓ Receber tudo</button>` : ''}
+                    ${hasOpen ? `<button type="button" data-settle-receive-partial="${esc(p.id)}" class="h-8 px-2.5 rounded-lg border hairline text-[11px] font-semibold hover:bg-zinc-50 dark:hover:bg-zinc-800">Receber parcial</button>` : ''}
+                  </div>
+                  <button type="button" data-settle-statement="${esc(p.id)}" class="h-8 px-2.5 rounded-lg border hairline text-[11px] font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10">Prestação de contas</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const unlinkedCard = unlinkedOpen.length
+          ? `
+            <div class="card rounded-2xl p-4 sm:p-5 space-y-3 border-amber-200 dark:border-amber-500/30">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold">Outros recebíveis em aberto</h3>
+                  <p class="text-[11px] text-zinc-400">Pessoas lançadas na aba Recebíveis (fora da lista de rateio)</p>
+                </div>
+                <span class="text-base font-extrabold tabular-nums text-amber-600 dark:text-amber-400">${fmtBRL(unlinkedSum)}</span>
+              </div>
+              <div class="divide-y hairline">
+                ${unlinkedOpen.map((r) => {
+                  const rem = Math.max(0, (Number(r.amount) || 0) - (Number(r.receivedAmount) || 0));
+                  return `
+                    <div class="py-2 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <p class="font-semibold truncate">${esc(r.debtorName)} · ${esc(r.description)}</p>
+                        <p class="text-[10px] text-zinc-400">${esc(r.kind || 'Empréstimo')} · Previsto ${fmtDate(r.expectedDate)}</p>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="font-bold tabular-nums">${fmtBRL(rem)}</span>
+                        <button type="button" data-recv-check="${esc(r.id)}" class="h-7 px-2 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold">✓ Receber</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `
+          : '';
+
+        grid.innerHTML = cardsHtml + unlinkedCard;
+      }
+
       function renderSidebarAndRightPanel() {
         const mKey = getMonth();
         const mRows = getMonthInstallments(mKey);
@@ -2361,15 +2915,17 @@
         let openCnt = 0;
         let totalRecv = 0;
         document.getElementById('side-people-rows').innerHTML = others.map((p, i) => {
-          const l = computePersonLedger(p.id, mKey);
-          if (l.remaining > 0) openCnt++;
-          totalRecv += Math.max(0, l.remaining);
+          const d = computePersonFullAccountability(p, mKey);
+          if (d.totalRemaining > 0.004) openCnt++;
+          totalRecv += Math.round(d.totalRemaining * 100);
           return `<button type="button" data-open-person="${esc(p.id)}" class="w-full flex items-center justify-between py-1 px-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-left">
             <span class="flex items-center gap-2 truncate"><span class="w-2 h-2 rounded-full" style="background:${colors[i % 4]}"></span><span class="truncate">${esc(p.name)}</span></span>
-            <span class="font-semibold tabular-nums ${l.remaining > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${fmtCents(l.remaining)}</span>
+            <span class="font-semibold tabular-nums ${d.totalRemaining > 0.004 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${fmtBRL(d.totalRemaining)}</span>
           </button>`;
         }).join('');
         document.getElementById('side-people-open').textContent = `${openCnt} abertas`;
+        const sideSettleEl = document.getElementById('side-cnt-settle');
+        if (sideSettleEl) sideSettleEl.textContent = String(openCnt);
 
         document.getElementById('right-cash').textContent = fmtBRL(cash);
         document.getElementById('right-inv').textContent = fmtBRL(totalInv);
@@ -3002,12 +3558,12 @@
         const accOpts = allAccounts().map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
         document.getElementById('btx-acc').innerHTML = accOpts;
         document.getElementById('sal-acc').innerHTML = accOpts;
-        document.getElementById('set-account').innerHTML = accOpts;
+        const accWithAuto = `<option value="">Conta padrão (Caixa principal)</option>${accOpts}`;
+        document.getElementById('set-account').innerHTML = accWithAuto;
         document.getElementById('set-person').innerHTML = state.people.filter((p) => !p.isOwner).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
 
         const ciCat = document.getElementById('ci-cat');
         if (ciCat) ciCat.innerHTML = CASH_CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-        const accWithAuto = `<option value="">Conta padrão (Caixa principal)</option>${accOpts}`;
         const ciAcc = document.getElementById('ci-acc');
         if (ciAcc) ciAcc.innerHTML = accWithAuto;
         const recvAcc = document.getElementById('recv-acc');
@@ -3021,6 +3577,28 @@
             ...state.receivables.map((r) => r.debtorName).filter(Boolean),
           ]);
           recvDatalist.innerHTML = Array.from(names).map((n) => `<option value="${esc(n)}"></option>`).join('');
+        }
+
+        const qdPerson = document.getElementById('qd-person');
+        if (qdPerson) {
+          const prevP = qdPerson.value;
+          const others = state.people.filter((p) => !p.isOwner);
+          const owners = state.people.filter((p) => p.isOwner);
+          const ordered = [...others, ...owners];
+          qdPerson.innerHTML = ordered.length
+            ? ordered.map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.isOwner ? ' (Titular)' : ''}</option>`).join('')
+            : '<option value="">Cadastre uma pessoa acima</option>';
+          if (prevP && ordered.some((p) => p.id === prevP)) qdPerson.value = prevP;
+        }
+        const qdTarget = document.getElementById('qd-target');
+        if (qdTarget) {
+          const prevT = qdTarget.value;
+          const cards = allCards();
+          const cardOpts = cards.length
+            ? cards.map((c) => `<option value="${esc(c.id)}">Cartão: ${esc(c.name)}</option>`).join('')
+            : '<option value="__default_card__">Cartão (fatura do mês)</option>';
+          qdTarget.innerHTML = `${cardOpts}<option value="__receivable__">Fora do cartão (Recebível)</option>`;
+          if (prevT && Array.from(qdTarget.options).some((o) => o.value === prevT)) qdTarget.value = prevT;
         }
       }
 
@@ -3088,6 +3666,7 @@
         renderSidebarAndRightPanel();
         if (currentView === 'dashboard') renderDashboard();
         if (currentView === 'cash') renderCashView();
+        if (currentView === 'settlement') renderSettlementView();
         if (currentView === 'receivables') renderReceivablesView();
         if (currentView === 'cards') renderCardsView();
         if (currentView === 'transactions') renderTransactionsView();
@@ -4275,7 +4854,13 @@
         if (cardBtn) { selectedCardId = cardBtn.dataset.selectCard; renderCardsView(); return; }
 
         const openPerson = e.target.closest('[data-open-person]');
-        if (openPerson) { selectedPersonId = openPerson.dataset.openPerson; setView('cards'); return; }
+        if (openPerson) {
+          selectedPersonId = openPerson.dataset.openPerson;
+          setView('settlement');
+          const qdSel = document.getElementById('qd-person');
+          if (qdSel) qdSel.value = selectedPersonId;
+          return;
+        }
 
         const editP = e.target.closest('[data-edit-purchase]');
         if (editP) { openPurchaseModal(editP.dataset.editPurchase); return; }
@@ -4411,6 +4996,43 @@
           return;
         }
 
+        const settleAll = e.target.closest('[data-settle-receive-all]');
+        if (settleAll) {
+          receivePersonFull(settleAll.dataset.settleReceiveAll, getMonth());
+          return;
+        }
+
+        const settlePart = e.target.closest('[data-settle-receive-partial]');
+        if (settlePart) {
+          const pid = settlePart.dataset.settleReceivePartial;
+          const person = state.people.find((p) => p.id === pid);
+          populateSelects();
+          document.getElementById('set-person').value = pid;
+          document.getElementById('set-type').value = 'repayment';
+          if (person) {
+            const d = computePersonFullAccountability(person, getMonth());
+            document.getElementById('set-amount').value = d.cardRemaining > 0 ? d.cardRemaining.toFixed(2) : d.totalRemaining.toFixed(2);
+          }
+          openModal('modal-settle');
+          return;
+        }
+
+        const settleStmt = e.target.closest('[data-settle-statement]');
+        if (settleStmt) {
+          const person = state.people.find((p) => p.id === settleStmt.dataset.settleStatement);
+          if (person) {
+            document.getElementById('share-text').value = buildPersonAccountabilityText(person, getMonth());
+            openModal('modal-share');
+          }
+          return;
+        }
+
+        const delEv = e.target.closest('[data-del-person-event]');
+        if (delEv) {
+          deletePersonEvent(delEv.dataset.delPersonEvent);
+          return;
+        }
+
         const nf = e.target.closest('[data-news-filter]');
         if (nf) {
           newsFilter = nf.dataset.newsFilter;
@@ -4433,6 +5055,27 @@
           if (preset.dataset.calcPreset === 'ipca6') document.getElementById('calc-rate').value = (((1 + ipca / 100) * 1.06 - 1) * 100).toFixed(2);
           runInvestmentCalculator();
         }
+      });
+
+      // Delegated submit for inline per-person rapid-add forms in Prestação de contas
+      document.addEventListener('submit', (e) => {
+        const inlineForm = e.target.closest('[data-inline-debt-form]');
+        if (!inlineForm) return;
+        e.preventDefault();
+        const pid = inlineForm.dataset.inlineDebtForm;
+        const amtInput = inlineForm.elements.namedItem('amount');
+        const descInput = inlineForm.elements.namedItem('desc');
+        const amount = Number(amtInput?.value) || 0;
+        const desc = String(descInput?.value || '').trim();
+        if (amount <= 0) return;
+        const target = document.getElementById('qd-target')?.value || allCards()[0]?.id || '__default_card__';
+        addQuickDebt({
+          personId: pid,
+          amount,
+          description: desc,
+          target: target === '__receivable__' ? '__receivable__' : (allCards()[0]?.id || '__default_card__'),
+          installments: 1,
+        });
       });
 
       document.getElementById('btn-theme-toggle').addEventListener('click', () => {
@@ -4473,6 +5116,74 @@
         recvSearch = e.target.value || '';
         renderReceivablesView();
       });
+
+      // Prestação de contas buttons & rapid entry form
+      document.getElementById('settle-btn-new-person')?.addEventListener('click', () => {
+        const box = document.getElementById('qd-inline-person-box');
+        if (box) {
+          box.classList.remove('hidden');
+          document.getElementById('qd-new-person-name')?.focus();
+        }
+      });
+      document.getElementById('qd-toggle-inline-person')?.addEventListener('click', () => {
+        const box = document.getElementById('qd-inline-person-box');
+        if (!box) return;
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) document.getElementById('qd-new-person-name')?.focus();
+      });
+      document.getElementById('qd-cancel-new-person')?.addEventListener('click', () => {
+        document.getElementById('qd-inline-person-box')?.classList.add('hidden');
+      });
+      document.getElementById('qd-save-new-person')?.addEventListener('click', () => {
+        const nameInput = document.getElementById('qd-new-person-name');
+        const roleInput = document.getElementById('qd-new-person-role');
+        const name = String(nameInput?.value || '').trim();
+        if (!name) return;
+        // Make sure an owner exists if user started from scratch, without turning the third-party person into owner
+        if (!state.people.some((p) => p.isOwner)) {
+          state.people.push({ id: 'p_italo', name: 'Você (Titular)', role: 'Titular', isOwner: true });
+        }
+        const newId = crypto.randomUUID();
+        state.people.push({ id: newId, name, role: roleInput?.value || 'Família', isOwner: false });
+        nameInput.value = '';
+        document.getElementById('qd-inline-person-box')?.classList.add('hidden');
+        saveState();
+        populateSelects();
+        const qdSel = document.getElementById('qd-person');
+        if (qdSel) qdSel.value = newId;
+        renderAll();
+        showToast(`${name} cadastrado(a)!`);
+        document.getElementById('qd-amount')?.focus();
+      });
+      document.getElementById('qd-target')?.addEventListener('change', (e) => {
+        const wrap = document.getElementById('qd-inst-wrap');
+        if (wrap) wrap.classList.toggle('opacity-40', e.target.value === '__receivable__');
+      });
+      document.getElementById('form-quick-debt')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const personId = document.getElementById('qd-person').value;
+        if (!personId) {
+          document.getElementById('qd-inline-person-box')?.classList.remove('hidden');
+          document.getElementById('qd-new-person-name')?.focus();
+          showToast('Cadastre uma pessoa primeiro.');
+          return;
+        }
+        const amount = Number(document.getElementById('qd-amount').value) || 0;
+        const description = document.getElementById('qd-desc').value.trim();
+        const target = document.getElementById('qd-target').value;
+        const installments = Number(document.getElementById('qd-inst').value) || 1;
+        if (addQuickDebt({ personId, amount, description, target, installments })) {
+          document.getElementById('qd-amount').value = '';
+          document.getElementById('qd-desc').value = '';
+          document.getElementById('qd-inst').value = '1';
+          document.getElementById('qd-amount').focus();
+        }
+      });
+      document.getElementById('btn-copy-global-statement')?.addEventListener('click', () => {
+        document.getElementById('share-text').value = buildGlobalAccountabilityText(getMonth());
+        openModal('modal-share');
+      });
+
       document.getElementById('global-search')?.addEventListener('input', (e) => {
         searchTerm = e.target.value || '';
         renderDashboard();
@@ -4503,15 +5214,7 @@
       document.getElementById('btn-share-person').addEventListener('click', () => {
         const mKey = getMonth();
         const person = getPerson(selectedPersonId);
-        const l = computePersonLedger(selectedPersonId, mKey);
-        const lines = [
-          `Resumo ${person.name} (${mKey})`,
-          ...l.items.map((i) => `- ${i.description}: ${fmtCents(i.personCents)}`),
-          `Total do mês: ${fmtCents(l.charge)}`,
-          `Já recebido/estornado: ${fmtCents(l.received + l.refunds)}`,
-          `Saldo em aberto: ${fmtCents(l.remaining)}`,
-        ];
-        document.getElementById('share-text').value = lines.join('\n');
+        document.getElementById('share-text').value = buildPersonAccountabilityText(person, mKey);
         openModal('modal-share');
       });
       document.getElementById('btn-copy-share').addEventListener('click', () => copyText(document.getElementById('share-text').value));
@@ -4743,23 +5446,31 @@
       document.getElementById('form-settle').addEventListener('submit', (e) => {
         e.preventDefault();
         const cents = Math.round((Number(document.getElementById('set-amount').value) || 0) * 100);
+        if (cents <= 0) return;
         const type = document.getElementById('set-type').value;
-        const accId = type === 'refund' ? null : document.getElementById('set-account').value;
+        const chosenAccId = type === 'refund' ? null : (document.getElementById('set-account').value || null);
+        let finalAccId = null;
+        let accName = '';
+        if (type !== 'refund') {
+          const acc = applyBalanceDelta(chosenAccId, cents / 100);
+          finalAccId = acc.id;
+          accName = acc.name;
+        }
         state.personEvents.unshift({
           id: `ev_${Date.now()}`,
           personId: document.getElementById('set-person').value,
           month: getMonth(),
           type,
           cents,
-          date: `${getMonth()}-21`,
-          accountId: accId,
+          date: todayIso(),
+          accountId: finalAccId,
           note: document.getElementById('set-note').value.trim(),
         });
-        if (accId) {
-          const acc = state.accounts.find((a) => a.id === accId);
-          if (acc) acc.balance += cents / 100;
-        }
-        saveState(); closeModal('modal-settle'); renderAll(); showToast('Acerto salvo.');
+        saveState();
+        populateSelects();
+        closeModal('modal-settle');
+        renderAll();
+        showToast(type === 'refund' ? 'Estorno salvo.' : `+${fmtCents(cents)} recebido e somado em ${accName || 'Caixa'}.`);
       });
 
       document.getElementById('form-bank-tx').addEventListener('submit', (e) => {
